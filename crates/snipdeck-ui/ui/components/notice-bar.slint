@@ -1,0 +1,68 @@
+import { Theme, Type, Space, Fonts } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { Button, ButtonVariant, ButtonSize } from "button.slint";
+import { IconButton, IconButtonSize } from "icon-button.slint";
+
+// A notice that stays until it is dismissed: something happened to the library and what can be done about it. It sits
+// above the list, its words wrap in full, and its buttons go under them.
+export component NoticeBar inherits Rectangle {
+    in property <string> text;
+    in property <bool> can-restore: false;
+    callback restore();
+    callback open-folder();
+    callback dismissed();
+
+    background: Theme.accent-subtle;
+    accessible-role: groupbox;
+    accessible-label: root.text;
+    accessible-live-region: AccessibleLiveness.polite;
+    height: column.preferred-height;
+
+    column := VerticalLayout {
+        padding-left: Space.s3;
+        padding-right: Space.s1;
+        padding-top: Space.s2;
+        padding-bottom: Space.s2;
+        spacing: Space.s2;
+        HorizontalLayout {
+            spacing: Space.s2;
+            Text {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                text: root.text;
+                color: Theme.text-primary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+            VerticalLayout {
+                alignment: start;
+                IconButton {
+                    icon: Icons.x;
+                    size: IconButtonSize.sm;
+                    scaled: true;
+                    tooltip: @tr("Dismiss this notice");
+                    own-tooltip: true;
+                    clicked => { root.dismissed(); }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: Space.s2;
+            alignment: start;
+            if root.can-restore: Button {
+                text: @tr("Restore from a backup…");
+                variant: ButtonVariant.primary;
+                size: ButtonSize.sm;
+                clicked => { root.restore(); }
+            }
+            Button {
+                text: @tr("Open folder");
+                size: ButtonSize.sm;
+                clicked => { root.open-folder(); }
+            }
+        }
+    }
+}

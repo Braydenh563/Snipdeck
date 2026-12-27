@@ -1,0 +1,25 @@
+diff --git a/crates/snipdeck-app/src/item_editor.rs b/crates/snipdeck-app/src/item_editor.rs
+index bdba64f..4b70aa5 100644
+--- a/crates/snipdeck-app/src/item_editor.rs
++++ b/crates/snipdeck-app/src/item_editor.rs
+@@ -1685,3 +1685,20 @@ mod tests {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod a_chip_after_typing_a_name {
++    use super::*;
++    use snipdeck_core::template::Template;
++
++    /// Chip, type the new name over the selected one, next chip: the caret is still inside the
++    /// first placeholder, and the second must not go inside it.
++    #[test]
++    fn the_next_chip_does_not_break_the_placeholder_just_named() {
++        let text = "{field:Customer}";
++        let caret = "{field:Customer".len();
++        let (out, ..) = choose_placeholder(text, caret, caret, "{number:Name}", "");
++        assert_eq!(out, "{field:Customer}{number:Name}");
++        assert!(Template::parse(&out).is_ok());
++    }
++}

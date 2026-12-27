@@ -1,0 +1,26 @@
+diff --git a/crates/snipdeck-app/src/controller/tests/group_nesting.rs b/crates/snipdeck-app/src/controller/tests/group_nesting.rs
+index b950138..d563b62 100644
+--- a/crates/snipdeck-app/src/controller/tests/group_nesting.rs
++++ b/crates/snipdeck-app/src/controller/tests/group_nesting.rs
+@@ -394,3 +394,21 @@ fn ungrouping_around_the_group_a_row_left_keeps_the_move_s_undo() {
+     assert_eq!(titles(&mut w), ["Inner", "One", "Two", "Three", "Greeting"]);
+     assert_eq!(depths(&mut w), [0, 1, 1, 0, 0], "and Outer stays ungrouped");
+ }
++
++/// Three levels of groups (all a list can hold) go to another list whole.
++#[test]
++fn moving_a_group_three_levels_deep_to_another_list_works() {
++    let mut w = open_replies();
++    nested(&mut w);
++    // Rows: Outer Inner One Two Three Greeting; One alone makes a group inside Inner.
++    w.ctl.main_select(2, SelectMode::Replace);
++    w.ctl.main_group_marked(2);
++    w.ctl.main_group_rename(2, "Deep");
++    assert_eq!(depths(&mut w), [0, 1, 2, 3, 2, 1, 0]);
++    let target = w.ctl.main_screen().lists[1].id;
++    w.ctl.main_group_move_start(0);
++    w.ctl.main_move_to(1);
++    assert_eq!(titles(&mut w), ["Greeting"], "the whole branch left");
++    w.ctl.main_open(Section::List(target));
++    assert!(titles(&mut w).contains(&"Deep".to_owned()));
++}

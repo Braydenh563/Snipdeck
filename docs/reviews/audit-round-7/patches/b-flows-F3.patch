@@ -1,0 +1,22 @@
+diff --git a/crates/snipdeck-app/src/usecase.rs b/crates/snipdeck-app/src/usecase.rs
+index a20935d..5454cf5 100644
+--- a/crates/snipdeck-app/src/usecase.rs
++++ b/crates/snipdeck-app/src/usecase.rs
+@@ -1687,6 +1687,17 @@ mod tests {
+         assert_eq!(w.keyboard.sent.len(), 0);
+     }
+ 
++    #[test]
++    fn zz_bflows_a_window_change_before_the_last_key_does_not_empty_the_clipboard() {
++        let mut w = World::new();
++        let id = w.add(ItemKind::Template, false, "Hi{key:enter}");
++        let request = World::request(id, UseMode::Paste, PASTE);
++        // "Hi" is pasted; the window changes before the look in front of Enter.
++        w.run_watched(&request, true, 0).expect("used");
++        let last = w.clipboard.written.last().expect("written");
++        assert_ne!(last.data(), [Data::Text(String::new())], "empty text was written");
++    }
++
+     #[test]
+     fn a_copy_keeps_the_text_whole_and_presses_no_key() {
+         let mut w = World::new();

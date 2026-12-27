@@ -1,0 +1,97 @@
+#!/bin/bash
+# Snipdeck test driver. Each tester has its own slot (1-4): own display, own data.
+#   drive <slot> start <fresh|sample> [--scale N] [--dark] [--hc] [--wintext PCT] [--screen WxH] [--wipe]
+#        start the app (kills a running one). fresh = a new empty library kept on disk between
+#        starts (--wipe deletes it first, i.e. a true first run); sample = a filled sample library
+#        (in memory, nothing saved). --scale 2.25 = Windows display scale 225%. --hc = Windows
+#        high-contrast theme (black). --wintext 225 = Windows "Text size" accessibility setting.
+#        --dark = dark theme. Screen is 1920x1200 unless --screen is given.
+#   drive <slot> clip "text"            put text on the system clipboard (as if copied in another app)
+#   drive <slot> clipget                print the system clipboard text
+#   drive <slot> stop
+#   drive <slot> shot [name]            screenshot of the whole screen -> prints the PNG path
+#   drive <slot> crop <png> X Y W H [out]   crop a region of a screenshot -> prints path
+#   drive <slot> px <png> X Y           print the RGB of one pixel
+#   drive <slot> windows                list open windows (id, geometry, title) and the active one
+#   drive <slot> focus <window-id>      bring a window to the front
+#   drive <slot> click X Y | dblclick X Y | rclick X Y | move X Y
+#   drive <slot> drag X1 Y1 X2 Y2
+#   drive <slot> scroll X Y <up|down> [n]
+#   drive <slot> type "text"            type text into the focused control
+#   drive <slot> key <chord> [chord..]  e.g. Tab  shift+Tab  ctrl+k  Return  Escape  alt+F4  Menu  F10
+#   drive <slot> a11y [--all]           accessibility tree (role, name, state, bounds) as a screen reader sees it
+#   drive <slot> a11y-focus             the element that has accessibility focus
+#   drive <slot> log                    tail of the app's stderr
+# Coordinates are screen pixels in the screenshot .
+set -u
+slot="${1:?slot}"; cmd="${2:?command}"; shift 2
+D=/opt/blind/run/$slot; mkdir -p "$D/shots"
+export DISPLAY=":$((40+slot))"
+[ -f "$D/dbus.env" ] && . "$D/dbus.env"
+export HOME="$D/home" XDG_RUNTIME_DIR="$D/xdg"
+APP=/opt/blind/snipdeck
+
+stop_all() {
+  [ -f "$D/pids" ] && for p in $(tac "$D/pids"); do kill "$p" 2>/dev/null; done
+  rm -f "$D/pids" "$D/dbus.env"; sleep 0.5
+}
+
+case "$cmd" in
+start)
+  profile="${1:?fresh|sample}"; shift
+  scale=1; dark=""; geo=1920x1200; wipe=0
+  unset SNIPDECK_TEST_HC SNIPDECK_TEST_TEXT SLINT_SCALE_FACTOR
+  while [ $# -gt 0 ]; do case "$1" in --scale) scale="$2"; shift 2;; --dark) dark="--dark"; shift;; --hc) export SNIPDECK_TEST_HC=1; shift;; --wintext) export SNIPDECK_TEST_TEXT="$2"; shift 2;; --screen) geo="$2"; shift 2;; --wipe) wipe=1; shift;; *) echo "unknown $1"; exit 2;; esac; done
+  [ $wipe = 1 ] && rm -rf "$D/data"
+  stop_all
+  mkdir -p "$HOME" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+  Xvfb "$DISPLAY" -screen 0 ${geo}x24 -nolisten tcp >/dev/null 2>&1 & echo $! >> "$D/pids"
+  sleep 1
+  unset DBUS_SESSION_BUS_ADDRESS
+  dbus-launch --sh-syntax > "$D/dbus.env"; . "$D/dbus.env"; echo "$DBUS_SESSION_BUS_PID" >> "$D/pids"
+  openbox >/dev/null 2>&1 & echo $! >> "$D/pids"
+  /usr/libexec/at-spi-bus-launcher --launch-immediately >/dev/null 2>&1 & echo $! >> "$D/pids"
+  sleep 1
+  dbus-send --session --dest=org.a11y.Bus --print-reply /org/a11y/bus org.freedesktop.DBus.Properties.Set string:org.a11y.Status string:IsEnabled variant:boolean:true >/dev/null 2>&1
+  dbus-send --session --dest=org.a11y.Bus --print-reply /org/a11y/bus org.freedesktop.DBus.Properties.Set string:org.a11y.Status string:ScreenReaderEnabled variant:boolean:true >/dev/null 2>&1
+  case "$profile" in
+    sample) args="--demo" ;;
+    fresh)  args="--data-dir $D/data" ;;
+    *) echo "profile is fresh or sample"; exit 2 ;;
+  esac
+  if [ "$scale" != 1 ]; then export SLINT_SCALE_FACTOR="$scale"; fi
+  ( cd "$D" && exec "$APP" $args $dark ) > "$D/app.log" 2>&1 & echo $! >> "$D/pids"
+  sleep 3
+  echo "started ($profile, scale $scale). Windows:"; exec "$0" "$slot" windows
+  ;;
+stop) stop_all; echo stopped ;;
+shot)
+  name="${1:-$(date +%H%M%S)}"; out="$D/shots/$name.png"
+  import -window root "$out" && echo "$out" ;;
+crop)
+  src="$1"; out="${6:-${src%.png}-crop-$2-$3.png}"
+  convert "$src" -crop "${4}x${5}+${2}+${3}" +repage "$out" && echo "$out" ;;
+clip) printf %s "$1" | xclip -selection clipboard -i; echo ok ;;
+clipget) xclip -selection clipboard -o; echo ;;
+px) convert "$1" -format "%[pixel:p{$2,$3}]\n" info: ;;
+windows)
+  act=$(xdotool getactivewindow 2>/dev/null)
+  for w in $(xdotool search --onlyvisible --name '.*' 2>/dev/null); do
+    eval "$(xdotool getwindowgeometry --shell "$w" 2>/dev/null)"
+    n=$(xdotool getwindowname "$w" 2>/dev/null)
+    [ "${WIDTH:-0}" -gt 40 ] && [ -n "$n" ] && [ "$n" != "Openbox" ] && echo "id=$w x=$X y=$Y w=$WIDTH h=$HEIGHT title=\"$n\"$([ "$w" = "$act" ] && echo ' ACTIVE')"
+  done ;;
+focus) xdotool windowactivate --sync "$1" ;;
+move) xdotool mousemove "$1" "$2" ;;
+click) xdotool mousemove "$1" "$2" sleep 0.1 click 1; sleep 0.4 ;;
+dblclick) xdotool mousemove "$1" "$2" sleep 0.1 click --repeat 2 --delay 80 1; sleep 0.4 ;;
+rclick) xdotool mousemove "$1" "$2" sleep 0.1 click 3; sleep 0.4 ;;
+drag) xdotool mousemove "$1" "$2" sleep 0.1 mousedown 1 sleep 0.2 mousemove "$(( ($1+$3)/2 ))" "$(( ($2+$4)/2 ))" sleep 0.2 mousemove "$3" "$4" sleep 0.2 mouseup 1; sleep 0.4 ;;
+scroll) b=5; [ "$3" = up ] && b=4; xdotool mousemove "$1" "$2" click --repeat "${4:-3}" --delay 50 $b; sleep 0.3 ;;
+type) xdotool type --delay 25 -- "$1"; sleep 0.3 ;;
+key) for k in "$@"; do xdotool key --clearmodifiers "$k"; sleep 0.25; done ;;
+a11y) /usr/bin/python3.12 /opt/blind/a11y.py tree "$@" ;;
+a11y-focus) /usr/bin/python3.12 /opt/blind/a11y.py focus ;;
+log) tail -30 "$D/app.log" ;;
+*) sed -n 2,20p "$0" ;;
+esac

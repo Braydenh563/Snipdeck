@@ -18,7 +18,12 @@ impl Name {
     /// [`Error::EmptyName`], [`Error::NameTooLong`] or [`Error::NameHasControlChar`].
     pub fn new(name: &str) -> Result<Self, Error> {
         let name = name.trim();
-        if name.is_empty() {
+        // Zero-width marks and joiners draw nothing; a name of only those is no name. Beside
+        // other characters (an emoji's joiner) they stay.
+        let unseen = |c: char| {
+            c.is_whitespace() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}')
+        };
+        if name.chars().all(unseen) {
             return Err(Error::EmptyName);
         }
         if name.chars().count() > Self::MAX_CHARS {
@@ -82,5 +87,15 @@ mod tests {
     fn rejects_interior_control_characters() {
         assert_eq!(Name::new("Work\nPersonal"), Err(Error::NameHasControlChar));
         assert_eq!(Name::new("a\u{7}b"), Err(Error::NameHasControlChar));
+    }
+
+    #[test]
+    fn rejects_a_name_with_nothing_to_see() {
+        for name in ["\u{200b}", "\u{2060}\u{feff}", " \u{200d} \u{200e} "] {
+            assert_eq!(Name::new(name), Err(Error::EmptyName), "{name:?}");
+        }
+        // A joiner inside an emoji, or beside a letter, is part of a visible name.
+        assert!(Name::new("\u{1f469}\u{200d}\u{1f4bb}").is_ok());
+        assert!(Name::new("a\u{200b}").is_ok());
     }
 }

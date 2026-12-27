@@ -1,0 +1,91 @@
+import { Theme, Type, Space, Fonts } from "../theme.slint";
+import { TextField } from "text_field.slint";
+
+// One question of a template worked out from the user's items.
+export struct LearnedQuestion {
+    // Its name in the template now.
+    name: string,
+    // What its box holds: the name, or something that cannot be used.
+    typed: string,
+    // What the items have there: "Ana · Ben".
+    examples: string,
+    // 0 fine, 1 the box is empty, 2 another question has the name.
+    problem: int,
+    // The text asks it no more: it has no row.
+    gone: bool,
+}
+
+// The questions of a template made from items, each with a box for its name and what the items have there. A name typed
+// here changes the template at once, so nobody has to know the curly brackets.
+export component LearnedQuestions inherits VerticalLayout {
+    in property <[LearnedQuestion]> questions;
+    // Bump to take the keyboard to the name of row `focus-row`. The host puts it back to 0 when a box has the focus: a row
+    // made later must not take the keyboard from where the user types.
+    in property <int> focus-request;
+    in property <int> focus-row;
+    callback renamed(index: int, name: string);
+    // Enter in a name.
+    callback accepted(index: int);
+    // A box took the focus: the host may scroll its row into view.
+    callback control-focused(y: length, h: length);
+    // Given, not stretched: the height of wrapped words is only right for a width the layout knows from the start.
+    property <length> column: root.narrow ? root.width : (root.width - Space.s3) / 2;
+    // No room for two columns: the examples go under the box.
+    property <bool> narrow: root.width < 24 * Type.line-sm;
+    spacing: Space.s2;
+
+    Text {
+        text: @tr("Questions");
+        color: Theme.text-primary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        font-weight: Type.medium;
+        accessible-role: none;
+    }
+    Text {
+        text: @tr("Snipdeck asks these each time you use the template. Give each one a name you will recognise.");
+        color: Theme.text-secondary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        width: root.width;
+        wrap: word-wrap;
+    }
+    for q[i] in root.questions: VerticalLayout {
+        if !q.gone: row := Rectangle {
+            width: root.width;
+            // The examples are on the line of the name, also when the box has a reason under it.
+            property <length> example-y: root.narrow ? field.height + Space.s1 : Space.s1 + 2px;
+            height: max(field.height, self.example-y + example.height);
+            field := TextField {
+                x: 0;
+                y: 0;
+                width: root.column;
+                height: self.preferred-height;
+                label: @tr("Name of question {}", i + 1);
+                text: q.typed;
+                error: q.problem == 1 ? @tr("Give the question a name.")
+                    : q.problem == 2 ? @tr("Another question already has this name. Choose a different one.") : "";
+                // The examples help to find another name, so the reason does not take their place.
+                accessible-description: self.error == "" ? example.text : self.error + " " + example.text;
+                focus-request: i == root.focus-row ? root.focus-request : 0;
+                edited(t) => { root.renamed(i, t); }
+                accepted(t) => { root.accepted(i); }
+                changed has-focus => {
+                    if (self.has-focus) { root.control-focused(row.absolute-position.y, row.height); }
+                }
+            }
+            example := Text {
+                x: root.narrow ? 0 : root.column + Space.s3;
+                y: row.example-y;
+                width: root.column;
+                height: self.preferred-height;
+                text: @tr("In your items: {}", q.examples);
+                color: Theme.text-secondary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+        }
+    }
+}

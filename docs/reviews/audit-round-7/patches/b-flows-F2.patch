@@ -1,0 +1,24 @@
+diff --git a/crates/snipdeck-app/src/controller/tests/group_nesting.rs b/crates/snipdeck-app/src/controller/tests/group_nesting.rs
+index b950138..82b31d5 100644
+--- a/crates/snipdeck-app/src/controller/tests/group_nesting.rs
++++ b/crates/snipdeck-app/src/controller/tests/group_nesting.rs
+@@ -394,3 +394,19 @@ fn ungrouping_around_the_group_a_row_left_keeps_the_move_s_undo() {
+     assert_eq!(titles(&mut w), ["Inner", "One", "Two", "Three", "Greeting"]);
+     assert_eq!(depths(&mut w), [0, 1, 1, 0, 0], "and Outer stays ungrouped");
+ }
++
++#[test]
++fn zz_bflows_moving_a_three_level_group_to_another_list_works() {
++    let mut w = open_replies();
++    nested(&mut w);
++    // A third level: One alone in a group inside Inner.
++    w.ctl.main_select(2, SelectMode::Replace);
++    w.ctl.main_group_marked(2);
++    w.ctl.main_group_rename(2, "Core");
++    assert_eq!(depths(&mut w), [0, 1, 2, 3, 2, 1, 0]);
++    let to = 1;
++    w.ctl.main_group_move_start(0);
++    w.ctl.main_move_to(to);
++    let toast = w.ctl.main_screen().toast.map(|t| t.message);
++    assert_eq!(titles(&mut w), ["Greeting"], "toast: {toast:?}");
++}

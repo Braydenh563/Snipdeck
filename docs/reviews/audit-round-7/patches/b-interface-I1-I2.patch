@@ -1,0 +1,163 @@
+diff --git a/crates/snipdeck-ui/tests/zz_binterface_probe.rs b/crates/snipdeck-ui/tests/zz_binterface_probe.rs
+new file mode 100644
+index 00000000..b24caccf
+--- /dev/null
++++ b/crates/snipdeck-ui/tests/zz_binterface_probe.rs
+@@ -0,0 +1,157 @@
++//! Audit probes (interface). Temporary: saved as patches, not committed.
++#![allow(clippy::all, clippy::pedantic, clippy::expect_used, clippy::unwrap_used, clippy::panic)]
++
++use std::{cell::RefCell, rc::Rc};
++
++use i_slint_backend_testing::{AccessibleRole, ElementHandle};
++use slint::{ComponentHandle, ModelRc, VecModel, platform::Key};
++use snipdeck_ui::{FilterChipEntry, ItemEditor, MainWindow, layout::focus_label};
++
++#[path = "support/mod.rs"]
++mod support;
++use support::{chord, key, on_ui_thread, press, type_text};
++#[path = "support/editor_fixture.rs"]
++#[allow(dead_code)]
++mod editor_fixture;
++#[path = "support/main_fixture.rs"]
++#[allow(dead_code)]
++mod main_fixture;
++
++fn settle() {
++    slint::platform::update_timers_and_animations();
++}
++
++fn tap(w: &slint::Window, k: Key) {
++    press(w, &key(k));
++    settle();
++}
++
++fn tab_to(w: &slint::Window, name: &str) -> bool {
++    for _ in 0..80 {
++        if focus_label(w) == name {
++            return true;
++        }
++        tap(w, Key::Tab);
++    }
++    false
++}
++
++fn find(ui: &ItemEditor, label: &str, role: AccessibleRole) -> Option<ElementHandle> {
++    ElementHandle::find_by_accessible_label(ui, label).find(|e| e.accessible_role() == Some(role))
++}
++
++fn main_window() -> (MainWindow, Rc<RefCell<Vec<String>>>) {
++    let ui = MainWindow::new().unwrap();
++    main_fixture::populate(&ui);
++    ui.set_detail_open(false);
++    ui.window().set_size(slint::LogicalSize::new(1040.0, 640.0));
++    ui.show().unwrap();
++    settle();
++    let log: Rc<RefCell<Vec<String>>> = Rc::default();
++    let l = log.clone();
++    ui.on_palette_opened(move || l.borrow_mut().push("palette".into()));
++    let l = log.clone();
++    ui.on_new_item_requested(move || l.borrow_mut().push("new".into()));
++    let l = log.clone();
++    ui.on_clear_selection_requested(move || l.borrow_mut().push("clear".into()));
++    (ui, log)
++}
++
++#[test]
++fn probe_filter_and_bulk_focus() {
++    on_ui_thread(|| {
++        for which in ["Clear filter", "chip"] {
++            let (ui, log) = main_window();
++            ui.set_filter_chips(ModelRc::new(VecModel::from(vec![FilterChipEntry {
++                kind: 0,
++                name: "work".into(),
++            }])));
++            settle();
++            let target = if which == "chip" {
++                let labels: Vec<String> = ElementHandle::find_by_element_type_name(&ui, "LabelChip")
++                    .filter_map(|e| e.accessible_label().map(|s| s.to_string()))
++                    .collect();
++                println!("chips: {labels:?}");
++                labels.into_iter().find(|l| l.contains("work")).unwrap_or_default()
++            } else {
++                "Clear filter".to_owned()
++            };
++            ui.invoke_focus_items();
++            settle();
++            let ok = tab_to(ui.window(), &target);
++            println!("{which}: reached={ok} name={target:?}");
++            let u = ui.as_weak();
++            ui.on_filter_cleared(move || {
++                u.unwrap().set_filter_chips(ModelRc::new(VecModel::from(Vec::<FilterChipEntry>::new())));
++            });
++            let u = ui.as_weak();
++            ui.on_filter_chip_removed(move |_| {
++                u.unwrap().set_filter_chips(ModelRc::new(VecModel::from(Vec::<FilterChipEntry>::new())));
++            });
++            tap(ui.window(), Key::Return);
++            tap(ui.window(), Key::Return);
++            println!("{which}: chips={} focus after={:?}", slint::Model::row_count(&ui.get_filter_chips()), focus_label(ui.window()));
++            log.borrow_mut().clear();
++            chord(ui.window(), &[Key::Control], "n");
++            settle();
++            println!("{which}: Ctrl+N log={:?}", log.borrow());
++        }
++        // Bulk bar "Clear selection" by keyboard.
++        let (ui, log) = main_window();
++        ui.set_selected_count(2);
++        settle();
++        ui.invoke_focus_items();
++        settle();
++        let ok = tab_to(ui.window(), "Clear selection");
++        println!("bulk: reached={ok}");
++        let u = ui.as_weak();
++        ui.on_clear_selection_requested(move || u.unwrap().set_selected_count(1));
++        tap(ui.window(), Key::Return);
++        println!("bulk: focus after={:?}", focus_label(ui.window()));
++        log.borrow_mut().clear();
++        chord(ui.window(), &[Key::Control], "n");
++        settle();
++        println!("bulk: Ctrl+N log={:?}", log.borrow());
++    });
++}
++
++#[test]
++fn probe_ask_bar_focus() {
++    on_ui_thread(|| {
++        let ui = ItemEditor::new().unwrap();
++        editor_fixture::text_item(&ui);
++        ui.window().set_size(slint::LogicalSize::new(640.0, 1400.0));
++        ui.show().unwrap();
++        settle();
++        ui.invoke_focus_title();
++        settle();
++        ui.on_ask_word(|_, _, _, _| "Sarah".into());
++        ui.on_ask_places(|_, _, _, _| 1);
++        ui.set_content("Hello Sarah".into());
++        ui.set_kind_index(0);
++        settle();
++        ui.invoke_open_ask();
++        settle();
++        println!("after open: {:?}", focus_label(ui.window()));
++        // The person goes to the Kind control and arrows along it: Text, Code, Link, Template.
++        let mut found = false;
++        for _ in 0..40 {
++            chord(ui.window(), &[Key::Shift], &key(Key::Tab));
++            settle();
++            let f = focus_label(ui.window());
++            if ["Kind", "Type", "Text"].contains(&f.as_str()) {
++                found = true;
++                break;
++            }
++        }
++        println!("kind control found={found}: {:?}", focus_label(ui.window()));
++        for _ in 0..3 {
++            tap(ui.window(), Key::RightArrow);
++            println!("kind={} focus={:?}", ui.get_kind_index(), focus_label(ui.window()));
++        }
++        type_text(ui.window(), "x");
++        settle();
++        println!("typed x: ask-name={:?}", ui.get_ask_name());
++        let _ = find;
++    });
++}

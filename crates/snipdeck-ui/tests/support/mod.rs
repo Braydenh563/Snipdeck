@@ -45,6 +45,17 @@ pub fn on_ui_thread(f: impl FnOnce() + Send + 'static) {
         .send(job)
         .expect("the UI thread is alive");
     if let Err(panic) = done_rx.recv().expect("the UI thread answers") {
+        // `resume_unwind` skips the panic hook, so the message would be lost: say it here.
+        if let Some(m) = panic
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| panic.downcast_ref::<&str>().copied())
+        {
+            #[allow(clippy::print_stderr, reason = "test diagnostics: the failure message")]
+            {
+                eprintln!("UI thread panic: {m}");
+            }
+        }
         std::panic::resume_unwind(panic);
     }
 }
@@ -79,6 +90,15 @@ pub fn type_text(window: &Window, text: &str) {
 /// One key press and release; `key` is a character or a [`Key`] converted to a string.
 pub fn press(window: &Window, key: &str) {
     window.dispatch_event(WindowEvent::KeyPressed { text: key.into() });
+    window.dispatch_event(WindowEvent::KeyReleased { text: key.into() });
+}
+
+/// Holds `key` down: the first press, then the two auto-repeats the keyboard sends, then the release.
+pub fn hold(window: &Window, key: &str) {
+    window.dispatch_event(WindowEvent::KeyPressed { text: key.into() });
+    for _ in 0..2 {
+        window.dispatch_event(WindowEvent::KeyPressRepeated { text: key.into() });
+    }
     window.dispatch_event(WindowEvent::KeyReleased { text: key.into() });
 }
 

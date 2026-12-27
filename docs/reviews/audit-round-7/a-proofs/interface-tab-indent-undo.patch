@@ -1,0 +1,35 @@
+diff --git a/crates/snipdeck-app/tests/editor_window.rs b/crates/snipdeck-app/tests/editor_window.rs
+index c36b586..dd6f5ca 100644
+--- a/crates/snipdeck-app/tests/editor_window.rs
++++ b/crates/snipdeck-app/tests/editor_window.rs
+@@ -2199,3 +2199,30 @@ fn rename_opens_more_options_and_focuses_the_title() {
+         );
+     });
+ }
++
++#[test]
++fn i7_ctrl_z_after_a_tab_indent_takes_something_back() {
++    on_ui_thread(|| {
++        let r = rig();
++        let ed = new_text(&r, "a");
++        ed.set_kind_index(1);
++        settle();
++        type_text(ed.window(), "bc");
++        // Control: in the Code kind the field's own undo takes typing back.
++        chord(ed.window(), &[Key::Control], "z");
++        settle();
++        assert_ne!(ed.get_content(), "abc", "control: typing is undone");
++        type_text(ed.window(), "xyz");
++        settle();
++        let typed = ed.get_content();
++        press(ed.window(), &key(Key::Tab));
++        settle();
++        let indented = ed.get_content();
++        assert_ne!(indented, typed, "control: Tab indents");
++        for _ in 0..3 {
++            chord(ed.window(), &[Key::Control], "z");
++            settle();
++        }
++        assert_ne!(ed.get_content(), indented, "I7 three Ctrl+Z after a Tab changed nothing");
++    });
++}

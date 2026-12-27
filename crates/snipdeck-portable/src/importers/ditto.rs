@@ -22,7 +22,8 @@
 //! # What is imported and what is not
 //!
 //! Imported: text clips. The full text comes from the `CF_UNICODETEXT` row (falling back to
-//! `CF_TEXT`, then to `Main.mText`, which Ditto truncates to its description length). Groups
+//! `CF_TEXT`; a clip with no `Data` row at all keeps `Main.mText`, which Ditto truncates to its
+//! description length). Groups
 //! become lists (nested groups are named `Outer / Inner`); clips outside any group go to a list
 //! named `Ditto history`. Starred clips (`lDontAutoDelete`) are pinned. `lDate` is the creation
 //! time and `lastPasteDate` the last use. Order within a list is newest first.
@@ -43,14 +44,16 @@ use rusqlite::limits::Limit;
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row};
 use snipdeck_core::Timestamp;
+use snipdeck_store::Trouble;
 
+use crate::decoded::Decoded;
 use crate::error::{Error, Result};
 use crate::import::{ImportOptions, board_name, finish};
 use crate::limits::TEXT_LIMIT;
-use crate::plan::{Library, Plan, PlanBoard, PlanItem, PlanList};
-use crate::report::{ImportReport, Warning};
+use crate::plan::{Plan, PlanBoard, PlanItem, PlanList};
+use crate::report::{ImportReport, Note, Warning};
 
-use super::{Decoded, MEMORY_BUDGET, clean_label, decode_text, note_lossy, title_from};
+use super::{MEMORY_BUDGET, TextDecoding, clean_label, decode_text, note_decoding, title_from};
 
 /// Required columns, by table. Anything else Ditto added over the years is ignored.
 const REQUIRED: [(&str, &[&str]); 2] = [
@@ -83,6 +86,10 @@ fn value_limit() -> i64 {
 /// a warning (its row must still be readable to find that out) instead of failing the import.
 const ROW_LIMIT: i32 = 64 * 1024 * 1024;
 
+/// The most group rows read; a real Ditto database has a handful. Later groups are ignored (their
+/// clips land in the history list).
+const MAX_GROUPS: usize = 10_000;
+
 /// Nested groups deeper than this are not followed (and a cycle in `lParentID` cannot loop).
 const MAX_GROUP_DEPTH: usize = 8;
 
@@ -93,19 +100,19 @@ const MAX_GROUP_DEPTH: usize = 8;
 ///
 /// [`Error::File`] if the file does not exist, [`Error::NotDitto`] if it is not a Ditto
 /// database, [`Error::Sqlite`] for a damaged one, and storage errors.
-pub fn import_ditto<L: Library>(
-    lib: &mut L,
+pub fn decode_ditto(
     db_path: &Path,
     now: Timestamp,
     options: &ImportOptions<'_>,
-) -> Result<ImportReport> {
+) -> Result<Decoded<'static>> {
     let conn = open_read_only(db_path)?;
     check_schema(&conn, db_path)?;
 
     let mut report = ImportReport::default();
-    let groups = read_groups(&conn)?;
+    let groups = read_groups(&conn, &mut report)?;
     let mut clips = read_clips(&conn, options.limits.max_items, MEMORY_BUDGET, &mut report)?;
     fill_texts(&conn, &mut clips, MEMORY_BUDGET, &mut report)?;
+    drop_descriptions(&conn, &mut clips)?;
 
     let mut by_list: HashMap<Option<i64>, Vec<&Clip>> = HashMap::new();
     let mut non_text = 0_usize;
@@ -161,7 +168,7 @@ pub fn import_ditto<L: Library>(
     for key in keys {
         let mut members = by_list.remove(&key).unwrap_or_default();
         // Newest first, ties by id.
-        members.sort_by_key(|c| std::cmp::Reverse((c.date, c.id)));
+        members.sort_by_key(|c| std::cmp::Reverse((c.date.unwrap_or(i64::MAX), c.id)));
         let name = match key {
             None => "Ditto history".to_owned(),
             Some(id) => group_path(&groups, id),
@@ -174,6 +181,9 @@ pub fn import_ditto<L: Library>(
     let mut plan = Plan::default();
     if !lists.is_empty() {
         plan.boards.push(PlanBoard {
+            origin: None,
+            accent: None,
+            icon: None,
             name: board_name(
                 options
                     .board_name
@@ -186,7 +196,7 @@ pub fn import_ditto<L: Library>(
             lists,
         });
     }
-    finish(lib, plan, options, report)
+    Ok(finish(plan, options, report))
 }
 
 fn open_read_only(path: &Path) -> Result<Connection> {
@@ -200,10 +210,7 @@ fn open_read_only(path: &Path) -> Result<Connection> {
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )
-    .map_err(|e| Error::NotDitto {
-        path: path.to_owned(),
-        reason: e.to_string(),
-    })?;
+    .map_err(|e| refusal(e, path))?;
     // A database from outside is untrusted: no functions or virtual tables from its schema,
     // no triggers, and no writes even by accident.
     conn.set_db_config(
@@ -214,10 +221,27 @@ fn open_read_only(path: &Path) -> Result<Connection> {
         rusqlite::config::DbConfig::SQLITE_DBCONFIG_ENABLE_TRIGGER,
         false,
     )?;
+    // Defensive mode (no writable schema, no shadow-table writes), page checks on every cell,
+    // and no memory-mapped file: a corrupt foreign file cannot be read past its pages.
+    conn.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true)?;
+    conn.pragma_update(None, "cell_size_check", true)?;
+    conn.pragma_update(None, "mmap_size", 0)?;
     conn.set_limit(Limit::SQLITE_LIMIT_LENGTH, ROW_LIMIT)?;
     conn.pragma_update(None, "query_only", true)?;
     conn.busy_timeout(std::time::Duration::from_secs(2))?;
     Ok(conn)
+}
+
+/// A database another program holds, or that may not be read, is still a Ditto database: the
+/// caller says which of the two it is. Anything else is not one.
+fn refusal(error: rusqlite::Error, path: &Path) -> Error {
+    match Trouble::of_sqlite(&error) {
+        Trouble::InUse | Trouble::NotAllowed => Error::Sqlite(error),
+        _ => Error::NotDitto {
+            path: path.to_owned(),
+            reason: error.to_string(),
+        },
+    }
 }
 
 fn check_schema(conn: &Connection, path: &Path) -> Result<()> {
@@ -236,7 +260,7 @@ fn check_schema(conn: &Connection, path: &Path) -> Result<()> {
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .optional()
-            .map_err(|e| not_ditto(e.to_string()))?
+            .map_err(|e| refusal(e, path))?
             .ok_or_else(|| not_ditto(format!("there is no `{table}` table")))?;
         if kind != "table" {
             return Err(not_ditto(format!("`{table}` is a {kind}, not a table")));
@@ -253,13 +277,13 @@ fn check_schema(conn: &Connection, path: &Path) -> Result<()> {
         // Table names are literals above; PRAGMA cannot take a parameter.
         let mut stmt = conn
             .prepare(&format!("PRAGMA table_xinfo({table})"))
-            .map_err(|e| not_ditto(e.to_string()))?;
+            .map_err(|e| refusal(e, path))?;
         // (name, hidden): `hidden` is 0 for an ordinary column, 2 or 3 for a generated one.
         let columns: Vec<(String, i64)> = stmt
             .query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, i64>(6)?)))
-            .map_err(|e| not_ditto(e.to_string()))?
+            .map_err(|e| refusal(e, path))?
             .collect::<core::result::Result<_, _>>()
-            .map_err(|e| not_ditto(e.to_string()))?;
+            .map_err(|e| refusal(e, path))?;
         if columns.is_empty() {
             return Err(not_ditto(format!("there is no `{table}` table")));
         }
@@ -280,7 +304,8 @@ fn check_schema(conn: &Connection, path: &Path) -> Result<()> {
 
 struct Clip {
     id: i64,
-    date: i64,
+    /// Seconds since 1970; `None` when the row has none.
+    date: Option<i64>,
     parent: i64,
     pinned: bool,
     last_used: i64,
@@ -311,13 +336,22 @@ fn bytes_at(row: &Row<'_>, index: usize) -> Option<Vec<u8>> {
     }
 }
 
-fn read_groups(conn: &Connection) -> Result<HashMap<i64, (String, i64)>> {
+fn read_groups(
+    conn: &Connection,
+    report: &mut ImportReport,
+) -> Result<HashMap<i64, (String, i64)>> {
     let mut stmt = conn.prepare(
         "SELECT lID, mText, lParentID FROM Main WHERE bIsGroup <> 0 AND bIsGroup IS NOT NULL",
     )?;
     let mut rows = stmt.query([])?;
     let mut groups = HashMap::new();
     while let Some(row) = rows.next()? {
+        if groups.len() >= MAX_GROUPS {
+            report.warn(Warning::Truncated {
+                reason: format!("only the first {MAX_GROUPS} groups were read"),
+            });
+            break;
+        }
         let Some(id) = int_at(row, 0) else { continue };
         let name = bytes_at(row, 1)
             .map(|b| String::from_utf8_lossy(&b).into_owned())
@@ -375,6 +409,7 @@ fn read_clips(
     let mut rows = stmt.query([value_limit()])?;
     let mut clips = Vec::new();
     let mut held = 0_u64;
+    let mut unreadable = 0_usize;
     while let Some(row) = rows.next()? {
         if clips.len() >= max {
             report.warn(Warning::Truncated {
@@ -382,7 +417,10 @@ fn read_clips(
             });
             break;
         }
-        let Some(id) = int_at(row, 0) else { continue };
+        let Some(id) = int_at(row, 0) else {
+            unreadable += 1;
+            continue;
+        };
         let too_large = int_at(row, 6)
             .and_then(|n| u64::try_from(n).ok())
             .filter(|n| *n > VALUE_LIMIT);
@@ -398,7 +436,7 @@ fn read_clips(
         }
         clips.push(Clip {
             id,
-            date: int_at(row, 1).unwrap_or(0),
+            date: int_at(row, 1),
             parent: int_at(row, 4).unwrap_or(-1),
             pinned: int_at(row, 3).unwrap_or(0) != 0,
             last_used: int_at(row, 5).unwrap_or(0),
@@ -407,7 +445,39 @@ fn read_clips(
             too_large,
         });
     }
+    if unreadable > 0 {
+        report.items_skipped += unreadable;
+        report.warn(Warning::Note(Note::ClipsUnreadable { count: unreadable }));
+    }
     Ok(clips)
+}
+
+/// Ditto never leaves `mText` empty: for a clip with no text format it holds the name of the
+/// first format (`CF_DIB`) or `Copied File - ...`. So a clip that has `Data` rows but no text
+/// among them has no text; only one with no rows at all keeps its `mText`.
+fn drop_descriptions(conn: &Connection, clips: &mut [Clip]) -> Result<()> {
+    let index: HashMap<i64, usize> = clips.iter().enumerate().map(|(i, c)| (c.id, i)).collect();
+    // Which clips have a row at all, and which have a text one. The blobs are not read.
+    let mut has_data = vec![false; clips.len()];
+    let mut has_text = vec![false; clips.len()];
+    let mut stmt = conn.prepare(
+        "SELECT lParentID, strClipBoardFormat IN ('CF_UNICODETEXT', 'CF_TEXT') FROM Data",
+    )?;
+    let mut rows = stmt.query([])?;
+    while let Some(row) = rows.next()? {
+        let Some(&i) = int_at(row, 0).and_then(|id| index.get(&id)) else {
+            continue;
+        };
+        has_data[i] = true;
+        has_text[i] |= int_at(row, 1) == Some(1);
+    }
+    for (i, clip) in clips.iter_mut().enumerate() {
+        if has_data[i] && !has_text[i] {
+            clip.text = None;
+            clip.too_large = None;
+        }
+    }
+    Ok(())
 }
 
 /// Replaces each clip's `mText` (possibly truncated by Ditto) with the full text of its
@@ -462,7 +532,7 @@ fn fill_texts(
             }
             decode_text(&data)
         };
-        note_lossy(how, &format!("Ditto clip {}", clips[i].id), report);
+        note_decoding(how, &format!("Ditto clip {}", clips[i].id), report);
         held = held - clips[i].text.as_ref().map_or(0, |t| t.len() as u64) + text.len() as u64;
         if held > budget {
             report.warn(Warning::Truncated {
@@ -477,7 +547,7 @@ fn fill_texts(
     Ok(())
 }
 
-fn utf16le(data: &[u8]) -> (String, Decoded) {
+fn utf16le(data: &[u8]) -> (String, TextDecoding) {
     let units: Vec<u16> = data
         .as_chunks::<2>()
         .0
@@ -488,16 +558,19 @@ fn utf16le(data: &[u8]) -> (String, Decoded) {
     (
         String::from_utf16_lossy(&units),
         if exact {
-            Decoded::Utf16
+            TextDecoding::Utf16
         } else {
-            Decoded::Lossy
+            TextDecoding::Lossy
         },
     )
 }
 
 fn plan_item(clip: &Clip, now: Timestamp) -> PlanItem {
     let text = clip.text.clone().unwrap_or_default();
-    let created = Timestamp::from_second(clip.date).unwrap_or(now);
+    let created = clip
+        .date
+        .and_then(|seconds| Timestamp::from_second(seconds).ok())
+        .unwrap_or(now);
     // Storage holds 1677 to 2262; `from_second` accepts a wider range.
     let created = if i64::try_from(created.as_nanosecond()).is_ok() {
         created

@@ -1,0 +1,11 @@
+# What the portable zip leaves out of tools/launcher (patterns on the path inside tools/launcher, "/" separators;
+# * matches any characters; one per line). scripts/copy-launcher.ps1 applies it in the release workflows and
+# scripts/test_launcher_zip.py pins the result. The .ps1 files stay: snipdeck.ps1 loads every one of them.
+
+# The launcher's own test fixtures (sample cargo logs and a release.json for `Snipdeck.bat selftest`).
+tests/*
+# Developer commands: users never need them.
+commands/Build from source (developers only).bat
+commands/Start without rebuilding (after a pull).bat
+# This list.
+zip-exclude.txt

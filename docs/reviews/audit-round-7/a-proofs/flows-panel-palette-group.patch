@@ -1,0 +1,22 @@
+diff --git a/crates/snipdeck-app/src/commands.rs b/crates/snipdeck-app/src/commands.rs
+index e153269..01a5dbe 100644
+--- a/crates/snipdeck-app/src/commands.rs
++++ b/crates/snipdeck-app/src/commands.rs
+@@ -1047,6 +1047,17 @@ mod tests {
+         assert!(!available(Command::MakeTemplate, &c));
+     }
+ 
++    #[test]
++    fn the_panels_palette_does_not_offer_to_group_the_main_windows_rows() {
++        let hotkeys = Hotkeys::new_install();
++        let mut c = ctx(&hotkeys);
++        c.in_list = true;
++        assert!(available(Command::GroupItems, &c));
++        // The Panel's row: grouping would act on Main's own rows instead.
++        c.main_item = false;
++        assert!(!available(Command::GroupItems, &c), "acts on Main's rows");
++    }
++
+     #[test]
+     fn duplicate_is_offered_for_an_item_outside_the_trash_and_has_ctrl_d() {
+         let hotkeys = Hotkeys::new_install();

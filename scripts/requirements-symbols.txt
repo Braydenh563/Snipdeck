@@ -1,0 +1,2 @@
+# Generation-time only (scripts/symbols.py, not --check, not CI, not the app).
+pykakasi==2.3.0

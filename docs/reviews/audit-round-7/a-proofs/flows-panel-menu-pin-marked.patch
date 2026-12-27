@@ -1,0 +1,31 @@
+diff --git a/crates/snipdeck-app/src/controller/tests/panel_select.rs b/crates/snipdeck-app/src/controller/tests/panel_select.rs
+index daee4f9..b64cc61 100644
+--- a/crates/snipdeck-app/src/controller/tests/panel_select.rs
++++ b/crates/snipdeck-app/src/controller/tests/panel_select.rs
+@@ -2350,3 +2350,26 @@ fn saving_an_edit_keeps_the_selection_on_the_edited_row() {
+     assert_eq!(after.rows[after.selected].id, id, "same card selected");
+     assert_eq!(after.selected, at, "same position");
+ }
++
++#[test]
++fn pin_in_the_item_menu_of_a_marked_row_pins_every_marked_row() {
++    let mut w = world();
++    w.ctl.panel_mark(0, SelectMode::Toggle);
++    w.ctl.panel_mark(1, SelectMode::Toggle);
++    w.ctl.open_item_menu(1, false);
++    let entries = w.ctl.view().item_menu.expect("menu");
++    let at = entries
++        .iter()
++        .position(|e| matches!(e, ItemMenuEntry::Pin { .. }))
++        .expect("a Pin row");
++    w.ctl.choose_item_menu(at);
++    let pinned = w
++        .ctl
++        .store()
++        .all_items()
++        .expect("items")
++        .iter()
++        .filter(|i| i.pinned)
++        .count();
++    assert_eq!(pinned, 2, "both marked rows are pinned");
++}

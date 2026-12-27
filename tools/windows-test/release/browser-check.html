@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rc-page []</title>
+<style>
+  body { margin: 0; font: 16px "Segoe UI", sans-serif; background: #fff; color: #1a1a1a; }
+  p { margin: 0; padding: 12px 16px; }
+  textarea { display: block; box-sizing: border-box; width: 100vw; height: calc(100vh - 60px); font: inherit; padding: 16px; border: 2px solid #555; }
+</style>
+</head>
+<body>
+<p><label for="box">Snipdeck test page. The check pastes into the box below.</label></p>
+<textarea id="box" autofocus></textarea>
+<script>
+  // The window title repeats the box, so the check can read what arrived without looking into the page.
+  const box = document.getElementById("box");
+  box.addEventListener("input", () => { document.title = "rc-page [" + box.value + "]"; });
+</script>
+</body>
+</html>

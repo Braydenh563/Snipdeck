@@ -1,0 +1,35 @@
+diff --git a/crates/snipdeck-app/tests/settings_window.rs b/crates/snipdeck-app/tests/settings_window.rs
+index cfeae3a..1a0e2d1 100644
+--- a/crates/snipdeck-app/tests/settings_window.rs
++++ b/crates/snipdeck-app/tests/settings_window.rs
+@@ -4253,3 +4253,30 @@ fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
+         assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
+     });
+ }
++
++/// Reset puts the default shortcut back; another program has it, so its row must say it does not
++/// work, also when the page is opened again.
++#[test]
++fn a_reset_shortcut_that_windows_refuses_is_not_shown_as_ready() {
++    use snipdeck_app::hotkey_health::HotkeyHealth;
++    on_ui_thread(|| {
++        let r = rig();
++        let theirs = Hotkeys::new_install().picker;
++        r.host
++            .hotkeys
++            .borrow_mut()
++            .taken
++            .push(theirs.as_str().into());
++        r.ui.invoke_hotkey_recorded(1, "Ctrl+Alt+K".into());
++        assert_eq!(r.ctl.borrow().settings().hotkeys.picker, "Ctrl+Alt+K");
++        r.ui.invoke_section_reset_requested(0);
++        assert_eq!(r.ctl.borrow().settings().hotkeys.picker, theirs);
++        assert_ne!(r.ui.get_hotkeys().row_data(1).unwrap().conflict, "");
++        r.binding.opened();
++        let health = r.ctl.borrow().hotkey_health(HotkeyAction::Picker);
++        assert!(
++            matches!(health, HotkeyHealth::Failed(_)),
++            "{theirs} belongs to another program, the row says {health:?}"
++        );
++    });
++}

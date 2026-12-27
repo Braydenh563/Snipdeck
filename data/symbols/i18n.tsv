@@ -1,0 +1,2016 @@
+# Translations of the English kaomoji group names and tags (a kaomoji's display name is its first tag), icon category names and icon names (TOOLS-47, M24). Icon tags (search keywords) stay English; English still finds every icon.
+# Columns (tab-separated): English term, then de, es, fr, ja, pt, zh. Every cell filled. Terms must occur in the data (the generator refuses unknown ones).
+# Terms from the first block below this line to the end were written for this repository (not from CLDR, which has no icon or kaomoji names); a native speaker should check them.
+# Searching in a language also finds the translation; the translated name shows in the grid, the footer and the screen-reader label.
+joy	Freude	alegría	joie	喜び	alegria	喜悦
+love	Liebe	amor	amour	愛	amor	爱
+sad	traurig	triste	triste	悲しい	triste	悲伤
+angry	wütend	enfado	colère	怒り	raiva	生气
+surprise	Überraschung	sorpresa	surprise	驚き	surpresa	惊讶
+shrug	Achselzucken	encogerse de hombros	haussement d'épaules	肩をすくめる	dar de ombros	耸肩
+greet	Gruß	saludo	salutation	あいさつ	saudação	问候
+sorry	Entschuldigung	perdón	désolé	ごめんね	desculpa	抱歉
+animals	Tiere	animales	animaux	動物	animais	动物
+actions	Aktionen	acciones	actions	アクション	ações	动作
+math & finance	Mathe und Finanzen	matemáticas y finanzas	maths et finance	数学と金融	matemática e finanças	数学与金融
+communication	Kommunikation	comunicación	communication	コミュニケーション	comunicação	通讯
+maps & travel	Karten und Reisen	mapas y viajes	cartes et voyages	地図と旅行	mapas e viagens	地图与旅行
+media	Medien	multimedia	médias	メディア	mídia	媒体
+system & devices	System und Geräte	sistema y dispositivos	système et appareils	システムとデバイス	sistema e dispositivos	系统与设备
+games	Spiele	juegos	jeux	ゲーム	jogos	游戏
+design	Design	diseño	design	デザイン	design	设计
+brands	Marken	marcas	marques	ブランド	marcas	品牌
+health & wellness	Gesundheit	salud y bienestar	santé et bien-être	健康	saúde e bem-estar	健康
+office & editing	Büro und Bearbeitung	oficina y edición	bureau et édition	オフィスと編集	escritório e edição	办公与编辑
+objects	Objekte	objetos	objets	オブジェクト	objetos	物体
+arrows	Pfeile	flechas	flèches	矢印	setas	箭头
+technology & development	Technik und Entwicklung	tecnología y desarrollo	technologie et développement	テクノロジーと開発	tecnologia e desenvolvimento	技术与开发
+commerce	Handel	comercio	commerce	商取引	comércio	商务
+people	Menschen	personas	personnes	人	pessoas	人物
+nature	Natur	naturaleza	nature	自然	natureza	自然
+weather & nature	Wetter und Natur	clima y naturaleza	météo et nature	天気と自然	clima e natureza	天气与自然
+editor	Editor	editor	éditeur	エディター	editor	编辑器
+happy	glücklich	feliz	heureux	嬉しい	feliz	开心
+cute	niedlich	mono	mignon	かわいい	fofo	可爱
+wave	winken	saludar	saluer	手を振る	acenar	挥手
+tears	Tränen	lágrimas	larmes	涙	lágrimas	眼泪
+hello	hallo	hola	bonjour	こんにちは	olá	你好
+sweet	süß	dulce	doux	甘い	doce	甜蜜
+tired	müde	cansado	fatigué	疲れた	cansado	疲惫
+shock	Schock	impacto	choc	ショック	choque	震惊
+cat	Katze	gato	chat	猫	gato	猫
+annoyed	genervt	molesto	agacé	いらいら	irritado	烦躁
+shy	schüchtern	tímido	timide	恥ずかしい	tímido	害羞
+please	bitte	por favor	s'il vous plaît	お願い	por favor	拜托
+confused	verwirrt	confundido	confus	困惑	confuso	困惑
+surprised	overrascht	sorprendido	surpris	驚き	surpreso	惊讶
+sleepy	schläfrig	somnoliento	somnolent	眠い	sonolento	困倦
+sigh	seufzen	suspiro	soupir	ため息	suspiro	叹气
+nervous	nervös	nervioso	nerveux	緊張	nervoso	紧张
+music	Musik	música	musique	音楽	música	音乐
+laugh	lachen	reír	rire	笑う	rir	大笑
+hug	Umarmung	abrazo	câlin	ハグ	abraço	拥抱
+determined	entschlossen	determinado	déterminé	決意	determinado	坚定
+awkward	peinlich	incómodo	gêné	気まずい	constrangido	尴尬
+amazed	begeistert	asombrado	émerveillé	感動	admirado	惊叹
+whatever	egal	lo que sea	peu importe	どうでもいい	faz diferença	随便
+smug	selbstgefällig	presumido	suffisant	ドヤ顔	convencido	得意
+smile	lächeln	sonrisa	sourire	笑顔	sorriso	微笑
+rage	Wut	rabia	rage	激怒	raiva	暴怒
+neutral	neutral	neutral	neutre	無表情	neutro	平静
+mad	sauer	enfadado	fâché	怒る	bravo	生气
+fight	kämpfen	pelea	combat	戦う	luta	战斗
+cuddle	kuscheln	mimos	câliner	すりすり	aconchego	依偎
+cry	weinen	llorar	pleurer	泣く	chorar	哭
+blush	erröten	sonrojo	rougir	赤面	corar	脸红
+bird	Vogel	pájaro	oiseau	鳥	pássaro	鸟
+bear	Bär	oso	ours	クマ	urso	熊
+zzz	zzz	zzz	zzz	すやすや	zzz	呼呼
+Runes	Runen	runas	runes	ルーン文字	runas	卢恩符文
+Accented letters	Akzentbuchstaben	letras acentuadas	lettres accentuées	アクセント付き文字	letras acentuadas	带重音字母
+Cyrillic	Kyrillisch	cirílico	cyrillique	キリル文字	cirílico	西里尔字母
+Braille	Blindenschrift	braille	braille	点字	braille	盲文
+Games	Spiele	juegos	jeux	ゲーム	jogos	游戏
+Zodiac	Tierkreis	zodíaco	zodiaque	星座	zodíaco	星座
+Music	Musik	música	musique	音楽	música	音乐
+Punctuation	Satzzeichen	puntuación	ponctuation	句読点・記号	pontuação	标点符号
+Arrows	Pfeile	flechas	flèches	矢印	setas	箭头
+Maths	Mathematik	matemáticas	mathématiques	数学記号	matemática	数学符号
+Currency	Währungen	monedas	devises	通貨記号	moedas	货币符号
+Letters and numbers	Buchstaben und Zahlen	letras y números	lettres et chiffres	文字と数字	letras e números	字母和数字
+Super and subscripts	Hoch- und tiefgestellt	superíndices y subíndices	exposants et indices	上付き・下付き文字	sobrescritos e subscritos	上标和下标
+Technical	Technisch	técnicos	techniques	技術記号	técnicos	技术符号
+Box drawing	Rahmenzeichen	dibujo de cajas	dessin de cadres	罫線	desenho de caixas	制表符
+Shapes	Formen	formas	formes	図形	formas	形状
+Symbols	Symbole	símbolos	symboles	記号	símbolos	符号
+acorn	Eichel	bellota	gland	どんぐり	bolota	橡子
+action	Aktion	acción	action	アクション	ação	动作
+address book	Adressbuch	libreta de direcciones	carnet d'adresses	アドレス帳	agenda de endereços	通讯录
+address book tabs	Adressbuch mit Registern	libreta de direcciones con pestañas	carnet d'adresses à onglets	インデックス付きアドレス帳	agenda de endereços com abas	通讯录（标签页）
+adore	verehren	adorar	adorer	大好き	adorar	爱慕
+affection	Zuneigung	afecto	affection	愛情	afeto	喜爱
+agree	zustimmen	de acuerdo	être d'accord	賛成	concordar	同意
+air traffic control	Flugsicherung	control de tráfico aéreo	contrôle aérien	航空管制	controle de tráfego aéreo	空中交通管制
+airplane	Flugzeug	avión	avion	飛行機	avião	飞机
+airplane in flight	Flugzeug im Flug	avión en vuelo	avion en vol	飛行中の飛行機	avião em voo	飞行中的飞机
+airplane landing	Flugzeug bei der Landung	avión aterrizando	avion à l'atterrissage	着陸する飛行機	avião pousando	飞机降落
+airplane takeoff	Flugzeug beim Start	avión despegando	avion au décollage	離陸する飛行機	avião decolando	飞机起飞
+airplane taxiing	Flugzeug beim Rollen	avión rodando en pista	avion au roulage	地上走行中の飛行機	avião taxiando	飞机滑行
+airplane tilt	Flugzeug (geneigt)	avión inclinado	avion incliné	傾いた飛行機	avião inclinado	飞机（倾斜）
+airplay	AirPlay	AirPlay	AirPlay	AirPlay	AirPlay	AirPlay
+alarm	Alarm	alarma	alarme	アラーム	alarme	闹钟
+alien	Alien	alienígena	extraterrestre	宇宙人	alienígena	外星人
+align bottom	Unten ausrichten	alinear abajo	aligner en bas	下揃え	alinhar embaixo	底部对齐
+align bottom simple	Unten ausrichten (einfach)	alinear abajo simple	aligner en bas (simple)	下揃え（シンプル）	alinhar embaixo simples	底部对齐（简易）
+align center horizontal	Horizontal zentrieren	centrar horizontalmente	centrer horizontalement	水平中央揃え	centralizar horizontalmente	水平居中对齐
+align center horizontal simple	Horizontal zentrieren (einfach)	centrar horizontalmente simple	centrer horizontalement (simple)	水平中央揃え（シンプル）	centralizar horizontalmente simples	水平居中对齐（简易）
+align center vertical	Vertikal zentrieren	centrar verticalmente	centrer verticalement	垂直中央揃え	centralizar verticalmente	垂直居中对齐
+align center vertical simple	Vertikal zentrieren (einfach)	centrar verticalmente simple	centrer verticalement (simple)	垂直中央揃え（シンプル）	centralizar verticalmente simples	垂直居中对齐（简易）
+align left	Links ausrichten	alinear a la izquierda	aligner à gauche	左揃え	alinhar à esquerda	左对齐
+align left simple	Links ausrichten (einfach)	alinear a la izquierda simple	aligner à gauche (simple)	左揃え（シンプル）	alinhar à esquerda simples	左对齐（简易）
+align right	Rechts ausrichten	alinear a la derecha	aligner à droite	右揃え	alinhar à direita	右对齐
+align right simple	Rechts ausrichten (einfach)	alinear a la derecha simple	aligner à droite (simple)	右揃え（シンプル）	alinhar à direita simples	右对齐（简易）
+align top	Oben ausrichten	alinear arriba	aligner en haut	上揃え	alinhar no topo	顶部对齐
+align top simple	Oben ausrichten (einfach)	alinear arriba simple	aligner en haut (simple)	上揃え（シンプル）	alinhar no topo simples	顶部对齐（简易）
+amazon logo	Amazon-Logo	logotipo de Amazon	logo Amazon	Amazonロゴ	logotipo da Amazon	Amazon 标志
+ambulance	Krankenwagen	ambulancia	ambulance	救急車	ambulância	救护车
+anchor	Anker	ancla	ancre	錨	âncora	锚
+anchor simple	Anker (einfach)	ancla simple	ancre simple	錨（シンプル）	âncora simples	锚（简易）
+android logo	Android-Logo	logotipo de Android	logo Android	Androidロゴ	logotipo do Android	Android 标志
+angle	Winkel	ángulo	angle	角度	ângulo	角度
+angular logo	Angular-Logo	logotipo de Angular	logo Angular	Angularロゴ	logotipo do Angular	Angular 标志
+aperture	Blende	apertura	diaphragme	絞り	abertura	光圈
+apologize	sich entschuldigen	disculparse	s'excuser	謝る	pedir desculpas	道歉
+apology	Entschuldigung	disculpa	excuses	謝罪	desculpas	致歉
+app store logo	App-Store-Logo	logotipo de App Store	logo App Store	App Storeロゴ	logotipo da App Store	App Store 标志
+app window	App-Fenster	ventana de aplicación	fenêtre d'application	アプリウィンドウ	janela de aplicativo	应用窗口
+apple logo	Apple-Logo	logotipo de Apple	logo Apple	Appleロゴ	logotipo da Apple	Apple 标志
+apple podcasts logo	Apple-Podcasts-Logo	logotipo de Apple Podcasts	logo Apple Podcasts	Apple Podcastsロゴ	logotipo do Apple Podcasts	Apple Podcasts 标志
+approximate equals	ungefähr gleich	aproximadamente igual	environ égal	ほぼ等しい	aproximadamente igual	约等于
+archive	Archiv	archivador	archive	アーカイブ	caixa de arquivo	归档
+armchair	Sessel	sillón	fauteuil	肘掛け椅子	poltrona	扶手椅
+arms up	Arme hoch	brazos arriba	bras levés	万歳	braços para cima	举起双臂
+arrow arc left	Pfeil Bogen links	flecha de arco izquierda	flèche arc gauche	円弧矢印（左）	seta em arco para a esquerda	弧形箭头 向左
+arrow arc right	Pfeil Bogen rechts	flecha de arco derecha	flèche arc droite	円弧矢印（右）	seta em arco para a direita	弧形箭头 向右
+arrow bend double up left	Pfeil Doppelbiegung oben links	flecha curva doble arriba izquierda	flèche courbe double haut gauche	二重曲がり矢印（上から左）	seta curva dupla para cima à esquerda	折弯双箭头 上转左
+arrow bend double up right	Pfeil Doppelbiegung oben rechts	flecha curva doble arriba derecha	flèche courbe double haut droite	二重曲がり矢印（上から右）	seta curva dupla para cima à direita	折弯双箭头 上转右
+arrow bend down left	Pfeil Biegung unten links	flecha curva abajo izquierda	flèche courbe bas gauche	曲がり矢印（下から左）	seta curva para baixo à esquerda	折弯箭头 下转左
+arrow bend down right	Pfeil Biegung unten rechts	flecha curva abajo derecha	flèche courbe bas droite	曲がり矢印（下から右）	seta curva para baixo à direita	折弯箭头 下转右
+arrow bend left down	Pfeil Biegung links unten	flecha curva izquierda abajo	flèche courbe gauche bas	曲がり矢印（左から下）	seta curva à esquerda para baixo	折弯箭头 左转下
+arrow bend left up	Pfeil Biegung links oben	flecha curva izquierda arriba	flèche courbe gauche haut	曲がり矢印（左から上）	seta curva à esquerda para cima	折弯箭头 左转上
+arrow bend right down	Pfeil Biegung rechts unten	flecha curva derecha abajo	flèche courbe droite bas	曲がり矢印（右から下）	seta curva à direita para baixo	折弯箭头 右转下
+arrow bend right up	Pfeil Biegung rechts oben	flecha curva derecha arriba	flèche courbe droite haut	曲がり矢印（右から上）	seta curva à direita para cima	折弯箭头 右转上
+arrow bend up left	Pfeil Biegung oben links	flecha curva arriba izquierda	flèche courbe haut gauche	曲がり矢印（上から左）	seta curva para cima à esquerda	折弯箭头 上转左
+arrow bend up right	Pfeil Biegung oben rechts	flecha curva arriba derecha	flèche courbe haut droite	曲がり矢印（上から右）	seta curva para cima à direita	折弯箭头 上转右
+arrow circle down	Pfeil Kreis unten	flecha en círculo abajo	flèche cercle bas	丸付き矢印（下）	seta em círculo para baixo	圆形箭头 向下
+arrow circle down left	Pfeil Kreis unten links	flecha en círculo abajo izquierda	flèche cercle bas gauche	丸付き矢印（左下）	seta em círculo para baixo à esquerda	圆形箭头 左下
+arrow circle down right	Pfeil Kreis unten rechts	flecha en círculo abajo derecha	flèche cercle bas droite	丸付き矢印（右下）	seta em círculo para baixo à direita	圆形箭头 右下
+arrow circle left	Pfeil Kreis links	flecha en círculo izquierda	flèche cercle gauche	丸付き矢印（左）	seta em círculo para a esquerda	圆形箭头 向左
+arrow circle right	Pfeil Kreis rechts	flecha en círculo derecha	flèche cercle droite	丸付き矢印（右）	seta em círculo para a direita	圆形箭头 向右
+arrow circle up	Pfeil Kreis oben	flecha en círculo arriba	flèche cercle haut	丸付き矢印（上）	seta em círculo para cima	圆形箭头 向上
+arrow circle up left	Pfeil Kreis oben links	flecha en círculo arriba izquierda	flèche cercle haut gauche	丸付き矢印（左上）	seta em círculo para cima à esquerda	圆形箭头 左上
+arrow circle up right	Pfeil Kreis oben rechts	flecha en círculo arriba derecha	flèche cercle haut droite	丸付き矢印（右上）	seta em círculo para cima à direita	圆形箭头 右上
+arrow clockwise	Pfeil im Uhrzeigersinn	flecha en sentido horario	flèche sens horaire	矢印（時計回り）	seta no sentido horário	顺时针箭头
+arrow counter clockwise	Pfeil gegen den Uhrzeigersinn	flecha en sentido antihorario	flèche sens antihoraire	矢印（反時計回り）	seta no sentido anti-horário	逆时针箭头
+arrow down	Pfeil unten	flecha abajo	flèche bas	矢印（下）	seta para baixo	向下箭头
+arrow down left	Pfeil unten links	flecha abajo izquierda	flèche bas gauche	矢印（左下）	seta para baixo à esquerda	左下箭头
+arrow down right	Pfeil unten rechts	flecha abajo derecha	flèche bas droite	矢印（右下）	seta para baixo à direita	右下箭头
+arrow elbow down left	Pfeil Winkel unten links	flecha acodada abajo izquierda	flèche coudée bas gauche	L字矢印（下から左）	seta em cotovelo para baixo à esquerda	直角箭头 下转左
+arrow elbow down right	Pfeil Winkel unten rechts	flecha acodada abajo derecha	flèche coudée bas droite	L字矢印（下から右）	seta em cotovelo para baixo à direita	直角箭头 下转右
+arrow elbow left	Pfeil Winkel links	flecha acodada izquierda	flèche coudée gauche	L字矢印（左）	seta em cotovelo para a esquerda	直角箭头 向左
+arrow elbow left down	Pfeil Winkel links unten	flecha acodada izquierda abajo	flèche coudée gauche bas	L字矢印（左から下）	seta em cotovelo à esquerda para baixo	直角箭头 左转下
+arrow elbow left up	Pfeil Winkel links oben	flecha acodada izquierda arriba	flèche coudée gauche haut	L字矢印（左から上）	seta em cotovelo à esquerda para cima	直角箭头 左转上
+arrow elbow right	Pfeil Winkel rechts	flecha acodada derecha	flèche coudée droite	L字矢印（右）	seta em cotovelo para a direita	直角箭头 向右
+arrow elbow right down	Pfeil Winkel rechts unten	flecha acodada derecha abajo	flèche coudée droite bas	L字矢印（右から下）	seta em cotovelo à direita para baixo	直角箭头 右转下
+arrow elbow right up	Pfeil Winkel rechts oben	flecha acodada derecha arriba	flèche coudée droite haut	L字矢印（右から上）	seta em cotovelo à direita para cima	直角箭头 右转上
+arrow elbow up left	Pfeil Winkel oben links	flecha acodada arriba izquierda	flèche coudée haut gauche	L字矢印（上から左）	seta em cotovelo para cima à esquerda	直角箭头 上转左
+arrow elbow up right	Pfeil Winkel oben rechts	flecha acodada arriba derecha	flèche coudée haut droite	L字矢印（上から右）	seta em cotovelo para cima à direita	直角箭头 上转右
+arrow fat down	Pfeil breit unten	flecha gruesa abajo	flèche épaisse bas	太矢印（下）	seta larga para baixo	粗箭头 向下
+arrow fat left	Pfeil breit links	flecha gruesa izquierda	flèche épaisse gauche	太矢印（左）	seta larga para a esquerda	粗箭头 向左
+arrow fat line down	Pfeil breit mit Linie unten	flecha gruesa con línea abajo	flèche épaisse avec trait bas	線付き太矢印（下）	seta larga com linha para baixo	粗箭头（带线）向下
+arrow fat line left	Pfeil breit mit Linie links	flecha gruesa con línea izquierda	flèche épaisse avec trait gauche	線付き太矢印（左）	seta larga com linha para a esquerda	粗箭头（带线）向左
+arrow fat line right	Pfeil breit mit Linie rechts	flecha gruesa con línea derecha	flèche épaisse avec trait droite	線付き太矢印（右）	seta larga com linha para a direita	粗箭头（带线）向右
+arrow fat line up	Pfeil breit mit Linie oben	flecha gruesa con línea arriba	flèche épaisse avec trait haut	線付き太矢印（上）	seta larga com linha para cima	粗箭头（带线）向上
+arrow fat lines down	Pfeil breit mit Linien unten	flecha gruesa con líneas abajo	flèche épaisse avec traits bas	二重線付き太矢印（下）	seta larga com linhas para baixo	粗箭头（双线）向下
+arrow fat lines left	Pfeil breit mit Linien links	flecha gruesa con líneas izquierda	flèche épaisse avec traits gauche	二重線付き太矢印（左）	seta larga com linhas para a esquerda	粗箭头（双线）向左
+arrow fat lines right	Pfeil breit mit Linien rechts	flecha gruesa con líneas derecha	flèche épaisse avec traits droite	二重線付き太矢印（右）	seta larga com linhas para a direita	粗箭头（双线）向右
+arrow fat lines up	Pfeil breit mit Linien oben	flecha gruesa con líneas arriba	flèche épaisse avec traits haut	二重線付き太矢印（上）	seta larga com linhas para cima	粗箭头（双线）向上
+arrow fat right	Pfeil breit rechts	flecha gruesa derecha	flèche épaisse droite	太矢印（右）	seta larga para a direita	粗箭头 向右
+arrow fat up	Pfeil breit oben	flecha gruesa arriba	flèche épaisse haut	太矢印（上）	seta larga para cima	粗箭头 向上
+arrow left	Pfeil links	flecha izquierda	flèche gauche	矢印（左）	seta para a esquerda	向左箭头
+arrow line down	Pfeil mit Linie unten	flecha con línea abajo	flèche avec trait bas	線付き矢印（下）	seta com linha para baixo	带线箭头 向下
+arrow line down left	Pfeil mit Linie unten links	flecha con línea abajo izquierda	flèche avec trait bas gauche	線付き矢印（左下）	seta com linha para baixo à esquerda	带线箭头 左下
+arrow line down right	Pfeil mit Linie unten rechts	flecha con línea abajo derecha	flèche avec trait bas droite	線付き矢印（右下）	seta com linha para baixo à direita	带线箭头 右下
+arrow line left	Pfeil mit Linie links	flecha con línea izquierda	flèche avec trait gauche	線付き矢印（左）	seta com linha para a esquerda	带线箭头 向左
+arrow line right	Pfeil mit Linie rechts	flecha con línea derecha	flèche avec trait droite	線付き矢印（右）	seta com linha para a direita	带线箭头 向右
+arrow line up	Pfeil mit Linie oben	flecha con línea arriba	flèche avec trait haut	線付き矢印（上）	seta com linha para cima	带线箭头 向上
+arrow line up left	Pfeil mit Linie oben links	flecha con línea arriba izquierda	flèche avec trait haut gauche	線付き矢印（左上）	seta com linha para cima à esquerda	带线箭头 左上
+arrow line up right	Pfeil mit Linie oben rechts	flecha con línea arriba derecha	flèche avec trait haut droite	線付き矢印（右上）	seta com linha para cima à direita	带线箭头 右上
+arrow right	Pfeil rechts	flecha derecha	flèche droite	矢印（右）	seta para a direita	向右箭头
+arrow square down	Pfeil Quadrat unten	flecha en cuadrado abajo	flèche carré bas	四角付き矢印（下）	seta em quadrado para baixo	方框箭头 向下
+arrow square down left	Pfeil Quadrat unten links	flecha en cuadrado abajo izquierda	flèche carré bas gauche	四角付き矢印（左下）	seta em quadrado para baixo à esquerda	方框箭头 左下
+arrow square down right	Pfeil Quadrat unten rechts	flecha en cuadrado abajo derecha	flèche carré bas droite	四角付き矢印（右下）	seta em quadrado para baixo à direita	方框箭头 右下
+arrow square in	Pfeil Quadrat hinein	flecha en cuadrado hacia dentro	flèche carré entrante	四角に入る矢印	seta em quadrado para dentro	方框箭头 向内
+arrow square left	Pfeil Quadrat links	flecha en cuadrado izquierda	flèche carré gauche	四角付き矢印（左）	seta em quadrado para a esquerda	方框箭头 向左
+arrow square out	Pfeil Quadrat heraus	flecha en cuadrado hacia fuera	flèche carré sortante	四角から出る矢印	seta em quadrado para fora	方框箭头 向外
+arrow square right	Pfeil Quadrat rechts	flecha en cuadrado derecha	flèche carré droite	四角付き矢印（右）	seta em quadrado para a direita	方框箭头 向右
+arrow square up	Pfeil Quadrat oben	flecha en cuadrado arriba	flèche carré haut	四角付き矢印（上）	seta em quadrado para cima	方框箭头 向上
+arrow square up left	Pfeil Quadrat oben links	flecha en cuadrado arriba izquierda	flèche carré haut gauche	四角付き矢印（左上）	seta em quadrado para cima à esquerda	方框箭头 左上
+arrow square up right	Pfeil Quadrat oben rechts	flecha en cuadrado arriba derecha	flèche carré haut droite	四角付き矢印（右上）	seta em quadrado para cima à direita	方框箭头 右上
+arrow u down left	Pfeil U-Form unten links	flecha en U abajo izquierda	flèche en U bas gauche	U字矢印（下から左）	seta em U para baixo à esquerda	U 形箭头 下转左
+arrow u down right	Pfeil U-Form unten rechts	flecha en U abajo derecha	flèche en U bas droite	U字矢印（下から右）	seta em U para baixo à direita	U 形箭头 下转右
+arrow u left down	Pfeil U-Form links unten	flecha en U izquierda abajo	flèche en U gauche bas	U字矢印（左から下）	seta em U à esquerda para baixo	U 形箭头 左转下
+arrow u left up	Pfeil U-Form links oben	flecha en U izquierda arriba	flèche en U gauche haut	U字矢印（左から上）	seta em U à esquerda para cima	U 形箭头 左转上
+arrow u right down	Pfeil U-Form rechts unten	flecha en U derecha abajo	flèche en U droite bas	U字矢印（右から下）	seta em U à direita para baixo	U 形箭头 右转下
+arrow u right up	Pfeil U-Form rechts oben	flecha en U derecha arriba	flèche en U droite haut	U字矢印（右から上）	seta em U à direita para cima	U 形箭头 右转上
+arrow u up left	Pfeil U-Form oben links	flecha en U arriba izquierda	flèche en U haut gauche	U字矢印（上から左）	seta em U para cima à esquerda	U 形箭头 上转左
+arrow u up right	Pfeil U-Form oben rechts	flecha en U arriba derecha	flèche en U haut droite	U字矢印（上から右）	seta em U para cima à direita	U 形箭头 上转右
+arrow up	Pfeil oben	flecha arriba	flèche haut	矢印（上）	seta para cima	向上箭头
+arrow up left	Pfeil oben links	flecha arriba izquierda	flèche haut gauche	矢印（左上）	seta para cima à esquerda	左上箭头
+arrow up right	Pfeil oben rechts	flecha arriba derecha	flèche haut droite	矢印（右上）	seta para cima à direita	右上箭头
+arrows clockwise	Pfeile im Uhrzeigersinn	flechas en sentido horario	flèches sens horaire	二つの矢印（時計回り）	setas no sentido horário	顺时针双箭头
+arrows counter clockwise	Pfeile gegen den Uhrzeigersinn	flechas en sentido antihorario	flèches sens antihoraire	二つの矢印（反時計回り）	setas no sentido anti-horário	逆时针双箭头
+arrows down up	Pfeile unten oben	flechas abajo y arriba	flèches bas haut	矢印（下と上）	setas para baixo e para cima	上下箭头
+arrows horizontal	Pfeile horizontal	flechas horizontales	flèches horizontales	水平矢印	setas horizontais	水平双向箭头
+arrows in	Pfeile nach innen	flechas hacia dentro	flèches vers l'intérieur	内向き矢印	setas para dentro	向内箭头
+arrows in cardinal	Pfeile nach innen in vier Richtungen	flechas hacia dentro en cruz	flèches vers l'intérieur en quatre directions	内向き矢印（四方）	setas para dentro em cruz	四向内箭头
+arrows in line horizontal	Pfeile nach innen mit Linie horizontal	flechas hacia dentro con línea horizontal	flèches vers l'intérieur avec trait horizontal	内向き矢印（水平線）	setas para dentro com linha horizontal	水平向内箭头（带线）
+arrows in line vertical	Pfeile nach innen mit Linie vertikal	flechas hacia dentro con línea vertical	flèches vers l'intérieur avec trait vertical	内向き矢印（垂直線）	setas para dentro com linha vertical	垂直向内箭头（带线）
+arrows in simple	Pfeile nach innen (einfach)	flechas hacia dentro simples	flèches vers l'intérieur (simple)	内向き矢印（シンプル）	setas para dentro simples	向内箭头（简易）
+arrows left right	Pfeile links rechts	flechas izquierda y derecha	flèches gauche droite	左右矢印	setas para a esquerda e para a direita	左右箭头
+arrows merge	Pfeile zusammenführen	flechas que se unen	flèches de fusion	矢印（合流）	setas que se unem	合并箭头
+arrows out	Pfeile nach außen	flechas hacia fuera	flèches vers l'extérieur	外向き矢印	setas para fora	向外箭头
+arrows out cardinal	Pfeile nach außen in vier Richtungen	flechas hacia fuera en cruz	flèches vers l'extérieur en quatre directions	外向き矢印（四方）	setas para fora em cruz	四向外箭头
+arrows out line horizontal	Pfeile nach außen mit Linie horizontal	flechas hacia fuera con línea horizontal	flèches vers l'extérieur avec trait horizontal	外向き矢印（水平線）	setas para fora com linha horizontal	水平向外箭头（带线）
+arrows out line vertical	Pfeile nach außen mit Linie vertikal	flechas hacia fuera con línea vertical	flèches vers l'extérieur avec trait vertical	外向き矢印（垂直線）	setas para fora com linha vertical	垂直向外箭头（带线）
+arrows out simple	Pfeile nach außen (einfach)	flechas hacia fuera simples	flèches vers l'extérieur (simple)	外向き矢印（シンプル）	setas para fora simples	向外箭头（简易）
+arrows split	Pfeile aufteilen	flechas que se separan	flèches diviser	矢印（分岐）	setas que se dividem	分叉箭头
+arrows vertical	Pfeile vertikal	flechas verticales	flèches verticales	垂直矢印	setas verticais	垂直双向箭头
+article	Artikel	artículo	article	記事	artigo	文章
+article medium	Artikel (Medium)	artículo de Medium	article (Medium)	記事（Medium）	artigo do Medium	Medium 文章
+article ny times	Artikel (New York Times)	artículo del New York Times	article (New York Times)	記事（ニューヨーク・タイムズ）	artigo do New York Times	纽约时报文章
+ascii art	ASCII-Art	arte ASCII	art ASCII	アスキーアート	arte ASCII	ASCII 艺术
+asclepius	Äskulapstab	vara de Asclepio	bâton d'Asclépios	アスクレピオスの杖	cajado de Asclépio	阿斯克勒庇俄斯
+ashamed	beschämt	avergonzado	honteux	恥じ入る	envergonhado	羞愧
+asterisk	Sternchen	asterisco	astérisque	アスタリスク	asterisco	星号
+asterisk simple	Sternchen (einfach)	asterisco simple	astérisque simple	アスタリスク（シンプル）	asterisco simples	星号（简易）
+astonished	erstaunt	atónito	stupéfait	仰天	atônito	吃惊
+at	At-Zeichen	arroba	arobase	アットマーク	arroba	艾特符号
+atom	Atom	átomo	atome	原子	átomo	原子
+avocado	Avocado	aguacate	avocat	アボカド	abacate	牛油果
+awe	Ehrfurcht	asombro	admiration	畏敬	admiração	敬畏
+aww	ach, süß	aww	oh, trop mignon	きゅん	aww	好可爱
+axe	Axt	hacha	hache	斧	machado	斧头
+baby	Baby	bebé	bébé	赤ちゃん	bebê	婴儿
+baby carriage	Kinderwagen	cochecito de bebé	landau	ベビーカー	carrinho de bebê	婴儿车
+backpack	Rucksack	mochila	sac à dos	バックパック	mochila	背包
+backspace	Rücktaste	retroceso	retour arrière	バックスペース	retrocesso	退格键
+bad timing	schlechtes Timing	mal momento	mauvais timing	タイミングが悪い	momento ruim	时机不对
+bag	Tasche	bolsa	sac	バッグ	bolsa	包
+bag simple	Tasche (einfach)	bolsa simple	sac simple	バッグ（シンプル）	bolsa simples	包（简易）
+balloon	Luftballon	globo	ballon	風船	balão	气球
+bandaids	Pflaster	apósitos adhesivos	pansements	絆創膏	curativos	创可贴
+bang	Knall	golpe	boum	バンッ	pancada	拍桌
+bank	Bank	banco	banque	銀行	banco	银行
+barbell	Langhantel	barra con pesas	haltère	バーベル	barra com pesos	杠铃
+barcode	Strichcode	código de barras	code-barres	バーコード	código de barras	条形码
+barn	Scheune	granero	grange	納屋	celeiro	谷仓
+barricade	Absperrung	barricada	barrière de chantier	バリケード	barricada	路障
+baseball	Baseball	béisbol	baseball	野球	beisebol	棒球
+baseball cap	Baseballkappe	gorra de béisbol	casquette de baseball	野球帽	boné de beisebol	棒球帽
+baseball helmet	Baseballhelm	casco de béisbol	casque de baseball	野球ヘルメット	capacete de beisebol	棒球头盔
+basket	Korb	cesta	panier	かご	cesta	篮子
+basketball	Basketball	baloncesto	basket-ball	バスケットボール	basquete	篮球
+bat	Fledermaus	murciélago	chauve-souris	コウモリ	morcego	蝙蝠
+bathtub	Badewanne	bañera	baignoire	浴槽	banheira	浴缸
+battery charging	Batterie wird geladen	batería cargando	batterie en charge	バッテリー（充電中）	bateria carregando	电池充电中
+battery charging vertical	Batterie wird geladen (vertikal)	batería cargando vertical	batterie en charge verticale	バッテリー（縦・充電中）	bateria carregando vertical	电池充电中（竖向）
+battery empty	Batterie leer	batería vacía	batterie vide	バッテリー（空）	bateria vazia	电池电量空
+battery full	Batterie voll	batería llena	batterie pleine	バッテリー（満タン）	bateria cheia	电池电量满
+battery high	Batterie hoch	batería alta	batterie niveau haut	バッテリー（残量多）	bateria alta	电池电量高
+battery low	Batterie niedrig	batería baja	batterie niveau bas	バッテリー（残量少）	bateria baixa	电池电量低
+battery medium	Batterie mittel	batería media	batterie niveau moyen	バッテリー（残量中）	bateria média	电池电量中
+battery plus	Batterie mit Plus	batería con más	batterie avec plus	バッテリー（プラス）	bateria com mais	电池（加号）
+battery plus vertical	Batterie mit Plus (vertikal)	batería con más vertical	batterie verticale avec plus	バッテリー（縦・プラス）	bateria com mais vertical	电池（加号，竖向）
+battery vertical empty	Batterie vertikal leer	batería vertical vacía	batterie verticale vide	バッテリー（縦・空）	bateria vertical vazia	竖向电池电量空
+battery vertical full	Batterie vertikal voll	batería vertical llena	batterie verticale pleine	バッテリー（縦・満タン）	bateria vertical cheia	竖向电池电量满
+battery vertical high	Batterie vertikal hoch	batería vertical alta	batterie verticale niveau haut	バッテリー（縦・残量多）	bateria vertical alta	竖向电池电量高
+battery vertical low	Batterie vertikal niedrig	batería vertical baja	batterie verticale niveau bas	バッテリー（縦・残量少）	bateria vertical baixa	竖向电池电量低
+battery vertical medium	Batterie vertikal mittel	batería vertical media	batterie verticale niveau moyen	バッテリー（縦・残量中）	bateria vertical média	竖向电池电量中
+battery warning	Batterie mit Warnung	batería con advertencia	batterie avec avertissement	バッテリー（警告）	bateria com alerta	电池（警告）
+battery warning vertical	Batterie mit Warnung (vertikal)	batería con advertencia vertical	batterie verticale avec avertissement	バッテリー（縦・警告）	bateria com alerta vertical	电池（警告，竖向）
+beach ball	Strandball	pelota de playa	ballon de plage	ビーチボール	bola de praia	沙滩球
+beak	Schnabel	pico	bec	くちばし	bico	鸟喙
+beam	strahlen	radiante	rayonner	にっこり	radiante	灿笑
+beaming	strahlend	resplandeciente	radieux	満面の笑み	resplandecente	眉开眼笑
+beanie	Mütze	gorro de lana	bonnet	ニット帽	gorro	针织帽
+bed	Bett	cama	lit	ベッド	cama	床
+beer bottle	Bierflasche	botella de cerveza	bouteille de bière	ビール瓶	garrafa de cerveja	啤酒瓶
+beer stein	Bierkrug	jarra de cerveza	chope de bière	ビールジョッキ	caneca de cerveja	啤酒杯
+beg	betteln	suplicar	supplier	懇願	implorar	恳求
+behance logo	Behance-Logo	logotipo de Behance	logo Behance	Behanceロゴ	logotipo do Behance	Behance 标志
+bell	Glocke	campana	cloche	ベル	sino	铃铛
+bell ringing	Glocke läutend	campana sonando	cloche qui sonne	ベル（鳴っている）	sino tocando	铃铛（响铃）
+bell simple	Glocke (einfach)	campana simple	cloche simple	ベル（シンプル）	sino simples	铃铛（简易）
+bell simple ringing	Glocke (einfach, läutend)	campana simple sonando	cloche simple qui sonne	ベル（シンプル・鳴っている）	sino simples tocando	铃铛（简易，响铃）
+bell simple slash	Glocke (einfach, durchgestrichen)	campana simple tachada	cloche simple barrée	ベル（シンプル・斜線）	sino simples riscado	铃铛（简易，斜线）
+bell simple z	Glocke (einfach) mit Z	campana simple con z	cloche simple avec z	ベル（シンプル・Z）	sino simples com z	铃铛（简易，Z）
+bell slash	Glocke durchgestrichen	campana tachada	cloche barrée	ベル（斜線）	sino riscado	铃铛（斜线）
+bell z	Glocke mit Z	campana con z	cloche avec z	ベル（Z）	sino com z	铃铛（Z）
+belt	Gürtel	cinturón	ceinture	ベルト	cinto	腰带
+bezier curve	Bézierkurve	curva de Bézier	courbe de Bézier	ベジェ曲線	curva de Bézier	贝塞尔曲线
+bicycle	Fahrrad	bicicleta	vélo	自転車	bicicleta	自行车
+binary	Binärcode	binario	code binaire	バイナリ	binário	二进制
+binoculars	Fernglas	prismáticos	jumelles	双眼鏡	binóculos	双筒望远镜
+biohazard	Biogefährdung	riesgo biológico	risque biologique	バイオハザード	risco biológico	生物危害
+blank	leer	en blanco	vide	ぽかん	em branco	面无表情
+blow kiss	Kusshand	lanzar un beso	envoyer un baiser	投げキッス	mandar beijo	飞吻
+blue	bedrückt	melancólico	déprimé	憂鬱	melancólico	忧郁
+blueprint	Bauplan	plano	plan	設計図	projeto arquitetônico	蓝图
+bluetooth	Bluetooth	Bluetooth	Bluetooth	Bluetooth	Bluetooth	蓝牙
+bluetooth connected	Bluetooth verbunden	Bluetooth conectado	Bluetooth connecté	Bluetooth（接続済み）	Bluetooth conectado	蓝牙（已连接）
+bluetooth slash	Bluetooth durchgestrichen	Bluetooth tachado	Bluetooth barré	Bluetooth（斜線）	Bluetooth riscado	蓝牙（斜线）
+bluetooth x	Bluetooth mit X	Bluetooth con x	Bluetooth avec x	Bluetooth（×）	Bluetooth com x	蓝牙（叉号）
+boat	Boot	barco	bateau	ボート	barco	船
+boiling	kochend	hirviendo	bouillant	煮えくり返る	fervendo	沸腾
+bomb	Bombe	bomba	bombe	爆弾	bomba	炸弹
+bone	Knochen	hueso	os	骨	osso	骨头
+book	Buch	libro	livre	本	livro	书
+book bookmark	Buch mit Lesezeichen	libro con marcador	livre avec marque-page	本（しおり付き）	livro com marcador	书（书签）
+book open	Buch geöffnet	libro abierto	livre ouvert	開いた本	livro aberto	打开的书
+book open text	Buch geöffnet mit Text	libro abierto con texto	livre ouvert avec texte	開いた本（テキスト）	livro aberto com texto	打开的书（文字）
+book open user	Buch geöffnet mit Person	libro abierto con usuario	livre ouvert avec personne	開いた本（ユーザー）	livro aberto com usuário	打开的书（用户）
+bookmark	Lesezeichen	marcador	marque-page	ブックマーク	marcador	书签
+bookmark simple	Lesezeichen (einfach)	marcador simple	marque-page simple	ブックマーク（シンプル）	marcador simples	书签（简易）
+bookmarks	Mehrere Lesezeichen	marcadores	plusieurs marque-pages	ブックマーク（複数）	marcadores	多个书签
+bookmarks simple	Mehrere Lesezeichen (einfach)	marcadores simples	plusieurs marque-pages simples	ブックマーク（複数・シンプル）	marcadores simples	多个书签（简易）
+books	Bücher	libros	livres	本棚の本	livros	书籍
+boot	Stiefel	bota	botte	ブーツ	bota	靴子
+bored	gelangweilt	aburrido	ennuyé	退屈	entediado	无聊
+boules	Boulekugeln	petanca	boules de pétanque	ブール	bocha	法式滚球
+bounce	hüpfen	rebotar	rebondir	跳ねる	pular	蹦跳
+bounding box	Begrenzungsrahmen	cuadro delimitador	zone de délimitation	バウンディングボックス	caixa delimitadora	边界框
+bow	Verbeugung	reverencia	révérence	お辞儀	reverência	鞠躬
+bowl food	Schüssel mit Essen	cuenco de comida	bol de nourriture	食べ物のボウル	tigela de comida	食物碗
+bowl steam	Dampfende Schüssel	cuenco humeante	bol fumant	湯気の立つボウル	tigela fumegante	热气腾腾的碗
+bowling ball	Bowlingkugel	bola de bolos	boule de bowling	ボウリングのボール	bola de boliche	保龄球
+box arrow down	Box mit Pfeil unten	caja con flecha abajo	boîte avec flèche bas	ボックス（下矢印）	caixa com seta para baixo	箱子（向下箭头）
+box arrow up	Box mit Pfeil oben	caja con flecha arriba	boîte avec flèche haut	ボックス（上矢印）	caixa com seta para cima	箱子（向上箭头）
+boxing	Boxen	boxeo	boxe	ボクシング	boxe	拳击
+boxing glove	Boxhandschuh	guante de boxeo	gant de boxe	ボクシンググローブ	luva de boxe	拳击手套
+brackets angle	Spitze Klammern	corchetes angulares	chevrons	山括弧	colchetes angulares	尖括号
+brackets curly	Geschweifte Klammern	llaves	accolades	波括弧	chaves	花括号
+brackets round	Runde Klammern	paréntesis	parenthèses	丸括弧	parênteses	圆括号
+brackets square	Eckige Klammern	corchetes	crochets	角括弧	colchetes	方括号
+brain	Gehirn	cerebro	cerveau	脳	cérebro	大脑
+brandy	Brandy	brandy	brandy	ブランデー	conhaque	白兰地
+bread	Brot	pan	pain	パン	pão	面包
+bridge	Brücke	puente	pont	橋	ponte	桥
+briefcase	Aktentasche	maletín	mallette	ブリーフケース	maleta	公文包
+briefcase metal	Aktenkoffer (Metall)	maletín metálico	mallette métallique	メタルブリーフケース	maleta de metal	金属公文包
+bright	hell	brillante	lumineux	明るい	brilhante	明亮
+broadcast	Rundfunk	transmisión	diffusion	放送	transmissão	广播
+broken	kaputt	roto	brisé	壊れた	quebrado	破碎
+broken heart	gebrochenes Herz	corazón roto	cœur brisé	失恋	coração partido	心碎
+broom	Besen	escoba	balai	ほうき	vassoura	扫帚
+browser	Browser	navegador	navigateur	ブラウザ	navegador	浏览器
+browsers	Mehrere Browser	navegadores	plusieurs navigateurs	ブラウザ（複数）	navegadores	多个浏览器
+bug	Bug	bug	bogue	バグ	bug	虫子
+bug beetle	Bug (Käfer)	bug escarabajo	bogue (scarabée)	バグ（甲虫）	bug besouro	甲虫
+bug droid	Bug (Android)	bug androide	bogue (androïde)	バグ（ドロイド）	bug androide	安卓虫
+building	Gebäude	edificio	bâtiment	建物	prédio	建筑
+building apartment	Wohngebäude	edificio de apartamentos	immeuble d'habitation	マンション	prédio de apartamentos	公寓楼
+building office	Bürogebäude	edificio de oficinas	immeuble de bureaux	オフィスビル	prédio comercial	办公楼
+buildings	Mehrere Gebäude	edificios	plusieurs bâtiments	建物（複数）	prédios	建筑群
+bulldozer	Bulldozer	bulldozer	bulldozer	ブルドーザー	buldôzer	推土机
+bunny	Häschen	conejito	petit lapin	うさぎ	coelhinho	兔子
+bus	Bus	autobús	bus	バス	ônibus	公交车
+butterfly	Schmetterling	mariposa	papillon	蝶	borboleta	蝴蝶
+bye	tschüss	adiós	salut	バイバイ	tchau	再见
+bye bye	tschüssi	adiós adiós	bye-bye	ばいばい	tchau tchau	拜拜
+cable car	Seilbahn	teleférico	téléphérique	ケーブルカー	bondinho	缆车
+cactus	Kaktus	cactus	cactus	サボテン	cacto	仙人掌
+cake	Kuchen	pastel	gâteau	ケーキ	bolo	蛋糕
+calculator	Taschenrechner	calculadora	calculatrice	電卓	calculadora	计算器
+calendar	Kalender	calendario	calendrier	カレンダー	calendário	日历
+calendar blank	Leerer Kalender	calendario en blanco	calendrier vide	カレンダー（空白）	calendário em branco	空白日历
+calendar check	Kalender mit Häkchen	calendario con marca de verificación	calendrier avec coche	カレンダー（チェック）	calendário com marca de seleção	日历（勾选）
+calendar dot	Kalender mit Punkt	calendario con punto	calendrier avec point	カレンダー（ドット）	calendário com ponto	日历（圆点）
+calendar dots	Kalender mit Punkten	calendario con puntos	calendrier avec points	カレンダー（複数ドット）	calendário com pontos	日历（多个圆点）
+calendar heart	Kalender mit Herz	calendario con corazón	calendrier avec cœur	カレンダー（ハート）	calendário com coração	日历（爱心）
+calendar minus	Kalender mit Minus	calendario con menos	calendrier avec moins	カレンダー（マイナス）	calendário com menos	日历（减号）
+calendar plus	Kalender mit Plus	calendario con más	calendrier avec plus	カレンダー（プラス）	calendário com mais	日历（加号）
+calendar slash	Kalender durchgestrichen	calendario tachado	calendrier barré	カレンダー（斜線）	calendário riscado	日历（斜线）
+calendar star	Kalender mit Stern	calendario con estrella	calendrier avec étoile	カレンダー（星）	calendário com estrela	日历（星标）
+calendar x	Kalender mit X	calendario con x	calendrier avec x	カレンダー（×）	calendário com x	日历（叉号）
+call bell	Rezeptionsglocke	timbre de recepción	sonnette de réception	呼び出しベル	campainha de recepção	服务铃
+calm	ruhig	calma	calme	穏やか	calma	平静
+calm down	beruhigen	tranquilizarse	se calmer	落ち着く	acalmar-se	冷静下来
+camera	Kamera	cámara	appareil photo	カメラ	câmera	相机
+camera plus	Kamera mit Plus	cámara con más	appareil photo avec plus	カメラ（プラス）	câmera com mais	相机（加号）
+camera rotate	Kamera drehen	girar cámara	appareil photo rotation	カメラ（回転）	girar câmera	相机（旋转）
+camera slash	Kamera durchgestrichen	cámara tachada	appareil photo barré	カメラ（斜線）	câmera riscada	相机（斜线）
+campfire	Lagerfeuer	fogata	feu de camp	キャンプファイヤー	fogueira	篝火
+car	Auto	auto	voiture	自動車	carro	汽车
+car battery	Autobatterie	batería de auto	batterie de voiture	カーバッテリー	bateria de carro	汽车电瓶
+car profile	Auto (Seitenansicht)	auto de perfil	voiture de profil	自動車（側面）	carro de perfil	汽车（侧视）
+car simple	Auto (einfach)	auto simple	voiture simple	自動車（シンプル）	carro simples	汽车（简易）
+cardholder	Kartenhalter	tarjetero	porte-cartes	カードホルダー	porta-cartões	卡包
+cards	Karten	tarjetas	cartes	カード	cartões	卡片
+cards three	Drei Karten	tres tarjetas	trois cartes	カード（3枚）	três cartões	三张卡片
+care	Fürsorge	cuidado	bienveillance	思いやり	cuidado	关怀
+caret circle double down	Chevron Kreis doppelt unten	cheurón doble en círculo abajo	chevron cercle double bas	丸付き二重キャレット（下）	chevron duplo em círculo para baixo	圆形双尖角 向下
+caret circle double left	Chevron Kreis doppelt links	cheurón doble en círculo izquierda	chevron cercle double gauche	丸付き二重キャレット（左）	chevron duplo em círculo para a esquerda	圆形双尖角 向左
+caret circle double right	Chevron Kreis doppelt rechts	cheurón doble en círculo derecha	chevron cercle double droite	丸付き二重キャレット（右）	chevron duplo em círculo para a direita	圆形双尖角 向右
+caret circle double up	Chevron Kreis doppelt oben	cheurón doble en círculo arriba	chevron cercle double haut	丸付き二重キャレット（上）	chevron duplo em círculo para cima	圆形双尖角 向上
+caret circle down	Chevron Kreis unten	cheurón en círculo abajo	chevron cercle bas	丸付きキャレット（下）	chevron em círculo para baixo	圆形尖角 向下
+caret circle left	Chevron Kreis links	cheurón en círculo izquierda	chevron cercle gauche	丸付きキャレット（左）	chevron em círculo para a esquerda	圆形尖角 向左
+caret circle right	Chevron Kreis rechts	cheurón en círculo derecha	chevron cercle droite	丸付きキャレット（右）	chevron em círculo para a direita	圆形尖角 向右
+caret circle up	Chevron Kreis oben	cheurón en círculo arriba	chevron cercle haut	丸付きキャレット（上）	chevron em círculo para cima	圆形尖角 向上
+caret circle up down	Chevron Kreis oben unten	cheurón en círculo arriba y abajo	chevron cercle haut bas	丸付きキャレット（上下）	chevron em círculo para cima e para baixo	圆形尖角 上下
+caret double down	Doppelchevron unten	cheurón doble abajo	double chevron bas	二重キャレット（下）	chevron duplo para baixo	双尖角 向下
+caret double left	Doppelchevron links	cheurón doble izquierda	double chevron gauche	二重キャレット（左）	chevron duplo para a esquerda	双尖角 向左
+caret double right	Doppelchevron rechts	cheurón doble derecha	double chevron droite	二重キャレット（右）	chevron duplo para a direita	双尖角 向右
+caret double up	Doppelchevron oben	cheurón doble arriba	double chevron haut	二重キャレット（上）	chevron duplo para cima	双尖角 向上
+caret down	Chevron unten	cheurón abajo	chevron bas	キャレット（下）	chevron para baixo	尖角 向下
+caret left	Chevron links	cheurón izquierda	chevron gauche	キャレット（左）	chevron para a esquerda	尖角 向左
+caret line down	Chevron mit Linie unten	cheurón con línea abajo	chevron avec trait bas	線付きキャレット（下）	chevron com linha para baixo	带线尖角 向下
+caret line left	Chevron mit Linie links	cheurón con línea izquierda	chevron avec trait gauche	線付きキャレット（左）	chevron com linha para a esquerda	带线尖角 向左
+caret line right	Chevron mit Linie rechts	cheurón con línea derecha	chevron avec trait droite	線付きキャレット（右）	chevron com linha para a direita	带线尖角 向右
+caret line up	Chevron mit Linie oben	cheurón con línea arriba	chevron avec trait haut	線付きキャレット（上）	chevron com linha para cima	带线尖角 向上
+caret right	Chevron rechts	cheurón derecha	chevron droite	キャレット（右）	chevron para a direita	尖角 向右
+caret up	Chevron oben	cheurón arriba	chevron haut	キャレット（上）	chevron para cima	尖角 向上
+caret up down	Chevron oben unten	cheurón arriba y abajo	chevron haut bas	キャレット（上下）	chevron para cima e para baixo	尖角 上下
+carrot	Karotte	zanahoria	carotte	にんじん	cenoura	胡萝卜
+cash register	Registrierkasse	caja registradora	caisse enregistreuse	レジ	caixa registradora	收银机
+cassette tape	Kassette	casete	cassette audio	カセットテープ	fita cassete	磁带
+castle turret	Burgturm	torre de castillo	tourelle de château	城の塔	torre de castelo	城堡塔楼
+cat smile	lächelnde Katze	gato sonriente	chat souriant	猫の笑顔	gato sorrindo	猫咪微笑
+caterpillar	Raupe	oruga	chenille	いもむし	lagarta	毛毛虫
+celebrate	feiern	celebrar	célébrer	お祝い	comemorar	庆祝
+cell signal full	Mobilfunksignal voll	señal móvil completa	signal mobile plein	電波（最大）	sinal de celular completo	蜂窝信号（满格）
+cell signal high	Mobilfunksignal hoch	señal móvil alta	signal mobile niveau haut	電波（強）	sinal de celular alto	蜂窝信号（强）
+cell signal low	Mobilfunksignal niedrig	señal móvil baja	signal mobile niveau bas	電波（弱）	sinal de celular baixo	蜂窝信号（弱）
+cell signal medium	Mobilfunksignal mittel	señal móvil media	signal mobile niveau moyen	電波（中）	sinal de celular médio	蜂窝信号（中）
+cell signal none	Mobilfunksignal keines	sin señal móvil	signal mobile aucun	電波（なし）	sem sinal de celular	蜂窝信号（无）
+cell signal slash	Mobilfunksignal durchgestrichen	señal móvil tachada	signal mobile barré	電波（斜線）	sinal de celular riscado	蜂窝信号（斜线）
+cell signal x	Mobilfunksignal mit X	señal móvil con x	signal mobile avec x	電波（×）	sinal de celular com x	蜂窝信号（叉号）
+cell tower	Funkmast	torre de telefonía móvil	antenne-relais	携帯電話基地局	torre de celular	信号塔
+certificate	Urkunde	certificado	certificat	証明書	certificado	证书
+chair	Stuhl	silla	chaise	椅子	cadeira	椅子
+chalkboard	Tafel	pizarra	tableau noir	黒板	lousa	黑板
+chalkboard simple	Tafel (einfach)	pizarra simple	tableau noir simple	黒板（シンプル）	lousa simples	黑板（简易）
+chalkboard teacher	Lehrkraft an der Tafel	docente con pizarra	enseignant au tableau	黒板と先生	professor na lousa	黑板教师
+challenge	Herausforderung	desafío	défi	挑戦	desafio	挑战
+champagne	Champagner	champán	champagne	シャンパン	champanhe	香槟
+charging station	Ladestation	estación de carga	borne de recharge	充電ステーション	estação de carregamento	充电站
+chart bar	Säulendiagramm	gráfico de barras	diagramme à barres	棒グラフ	gráfico de barras	柱状图
+chart bar horizontal	Balkendiagramm	gráfico de barras horizontal	diagramme à barres horizontales	横棒グラフ	gráfico de barras horizontal	条形图
+chart donut	Ringdiagramm	gráfico de anillo	diagramme en anneau	ドーナツグラフ	gráfico de rosca	环形图
+chart line	Liniendiagramm	gráfico de líneas	graphique linéaire	折れ線グラフ	gráfico de linhas	折线图
+chart line down	Liniendiagramm fallend	gráfico de líneas descendente	graphique linéaire descendant	折れ線グラフ（下降）	gráfico de linhas descendente	折线图（下降）
+chart line up	Liniendiagramm steigend	gráfico de líneas ascendente	graphique linéaire ascendant	折れ線グラフ（上昇）	gráfico de linhas ascendente	折线图（上升）
+chart pie	Kreisdiagramm	gráfico circular	diagramme circulaire	円グラフ	gráfico de pizza	饼图
+chart pie slice	Kreisdiagramm (Segment)	porción de gráfico circular	diagramme circulaire (secteur)	円グラフ（一部）	fatia de gráfico de pizza	饼图（扇区）
+chart polar	Polardiagramm	gráfico polar	diagramme polaire	極座標グラフ	gráfico polar	极坐标图
+chart scatter	Streudiagramm	gráfico de dispersión	nuage de points	散布図	gráfico de dispersão	散点图
+chat	Sprechblase	chat	bulle de discussion	チャット	chat	聊天气泡
+chat centered	Sprechblase zentriert	chat centrado	bulle de discussion centrée	チャット（中央）	chat centralizado	居中聊天气泡
+chat centered dots	Sprechblase zentriert mit Punkten	chat centrado con puntos	bulle de discussion centrée avec points	チャット（中央・ドット）	chat centralizado com pontos	居中聊天气泡（省略号）
+chat centered slash	Sprechblase zentriert durchgestrichen	chat centrado tachado	bulle de discussion centrée barrée	チャット（中央・斜線）	chat centralizado riscado	居中聊天气泡（斜线）
+chat centered text	Sprechblase zentriert mit Text	chat centrado con texto	bulle de discussion centrée avec texte	チャット（中央・テキスト）	chat centralizado com texto	居中聊天气泡（文字）
+chat circle	Sprechblase rund	chat circular	bulle de discussion ronde	チャット（丸）	chat circular	圆形聊天气泡
+chat circle dots	Sprechblase rund mit Punkten	chat circular con puntos	bulle de discussion ronde avec points	チャット（丸・ドット）	chat circular com pontos	圆形聊天气泡（省略号）
+chat circle slash	Sprechblase rund durchgestrichen	chat circular tachado	bulle de discussion ronde barrée	チャット（丸・斜線）	chat circular riscado	圆形聊天气泡（斜线）
+chat circle text	Sprechblase rund mit Text	chat circular con texto	bulle de discussion ronde avec texte	チャット（丸・テキスト）	chat circular com texto	圆形聊天气泡（文字）
+chat dots	Sprechblase mit Punkten	chat con puntos	bulle de discussion avec points	チャット（ドット）	chat com pontos	聊天气泡（省略号）
+chat slash	Sprechblase durchgestrichen	chat tachado	bulle de discussion barrée	チャット（斜線）	chat riscado	聊天气泡（斜线）
+chat teardrop	Sprechblase tropfenförmig	chat en gota	bulle de discussion en goutte	チャット（しずく）	chat em gota	水滴形聊天气泡
+chat teardrop dots	Sprechblase tropfenförmig mit Punkten	chat en gota con puntos	bulle de discussion en goutte avec points	チャット（しずく・ドット）	chat em gota com pontos	水滴形聊天气泡（省略号）
+chat teardrop slash	Sprechblase tropfenförmig durchgestrichen	chat en gota tachado	bulle de discussion en goutte barrée	チャット（しずく・斜線）	chat em gota riscado	水滴形聊天气泡（斜线）
+chat teardrop text	Sprechblase tropfenförmig mit Text	chat en gota con texto	bulle de discussion en goutte avec texte	チャット（しずく・テキスト）	chat em gota com texto	水滴形聊天气泡（文字）
+chat text	Sprechblase mit Text	chat con texto	bulle de discussion avec texte	チャット（テキスト）	chat com texto	聊天气泡（文字）
+chats	Sprechblasen	chats	bulles de discussion	チャット（複数）	chats	多个聊天气泡
+chats circle	Sprechblasen rund	chats circulares	bulles de discussion rondes	チャット（複数・丸）	chats circulares	多个圆形聊天气泡
+chats teardrop	Sprechblasen tropfenförmig	chats en gota	bulles de discussion en goutte	チャット（複数・しずく）	chats em gota	多个水滴形聊天气泡
+check	Häkchen	marca de verificación	coche	チェック	marca de seleção	勾选
+check circle	Häkchen im Kreis	marca de verificación en círculo	coche dans un cercle	チェック（丸）	marca de seleção em círculo	圆形勾选
+check fat	Häkchen fett	marca de verificación gruesa	coche épaisse	チェック（太）	marca de seleção grossa	粗勾选
+check square	Häkchen im Quadrat	marca de verificación en cuadrado	coche dans un carré	チェック（四角）	marca de seleção em quadrado	方框勾选
+check square offset	Häkchen im Quadrat (versetzt)	marca de verificación en cuadrado desplazado	coche dans un carré décalé	チェック（四角・ずらし）	marca de seleção em quadrado deslocado	方框勾选（偏移）
+checkerboard	Schachbrett	tablero de damas	damier	市松模様	tabuleiro de xadrez	棋盘格
+checks	Doppeltes Häkchen	marcas de verificación	double coche	チェック（二重）	marcas de seleção	双勾选
+cheeky	frech	descarado	effronté	生意気	atrevido	调皮
+cheer	jubeln	animar	acclamer	声援	torcer	欢呼
+cheerful	fröhlich	alegre	joyeux	陽気	alegre	愉快
+cheers	Prost	brindis	santé	乾杯	brinde	干杯
+cheese	Käse	queso	fromage	チーズ	queijo	奶酪
+chef hat	Kochmütze	gorro de cocinero	toque de chef	コック帽	chapéu de chef	厨师帽
+cherries	Kirschen	cerezas	cerises	さくらんぼ	cerejas	樱桃
+chick	Küken	pollito	poussin	ひよこ	pintinho	小鸡
+chicken	Huhn	pollo	poulet	ニワトリ	galinha	鸡
+chill	chillen	relajarse	se détendre	まったり	relaxar	放松
+church	Kirche	iglesia	église	教会	igreja	教堂
+cigarette	Zigarette	cigarrillo	cigarette	タバコ	cigarro	香烟
+cigarette slash	Zigarette durchgestrichen	cigarrillo tachado	cigarette barrée	禁煙	cigarro riscado	香烟（斜线）
+circle	Kreis	círculo	cercle	円	círculo	圆形
+circle dashed	Kreis gestrichelt	círculo discontinuo	cercle en pointillés	破線の円	círculo tracejado	虚线圆形
+circle half	Kreis halb gefüllt	círculo mitad	cercle à moitié plein	半円	círculo metade	半填充圆形
+circle half tilt	Kreis halb gefüllt (geneigt)	círculo mitad inclinado	cercle à moitié plein incliné	半円（傾き）	círculo metade inclinado	半填充圆形（倾斜）
+circle notch	Kreis mit Einkerbung	círculo con muesca	cercle avec encoche	欠けた円	círculo com entalhe	缺口圆环
+circles four	Vier Kreise	cuatro círculos	quatre cercles	円（4つ）	quatro círculos	四个圆
+circles three	Drei Kreise	tres círculos	trois cercles	円（3つ）	três círculos	三个圆
+circles three plus	Drei Kreise mit Plus	tres círculos con más	trois cercles avec plus	円（3つ・プラス）	três círculos com mais	三个圆（加号）
+circuitry	Schaltkreise	circuitos	circuits électroniques	回路	circuitos	电路
+city	Stadt	ciudad	ville	都市	cidade	城市
+classic	klassisch	clásico	classique	クラシック	clássico	经典
+claws	Krallen	garras	griffes	爪	garras	爪子
+clipboard	Zwischenablage	portapapeles	presse-papiers	クリップボード	prancheta	剪贴板
+clipboard text	Zwischenablage mit Text	portapapeles con texto	presse-papiers avec texte	クリップボード（テキスト）	prancheta com texto	剪贴板（文字）
+clock	Uhr	reloj	horloge	時計	relógio	时钟
+clock afternoon	Uhr nachmittags	reloj de la tarde	horloge l'après-midi	時計（午後）	relógio da tarde	时钟（下午）
+clock clockwise	Uhr im Uhrzeigersinn	reloj en sentido horario	horloge sens horaire	時計（時計回り）	relógio no sentido horário	时钟（顺时针）
+clock countdown	Uhr Countdown	reloj de cuenta atrás	horloge compte à rebours	時計（カウントダウン）	relógio de contagem regressiva	时钟（倒计时）
+clock counter clockwise	Uhr gegen den Uhrzeigersinn	reloj en sentido antihorario	horloge sens antihoraire	時計（反時計回り）	relógio no sentido anti-horário	时钟（逆时针）
+clock user	Uhr mit Person	reloj con usuario	horloge avec personne	時計（ユーザー）	relógio com usuário	时钟（用户）
+closed captioning	Untertitel für Hörgeschädigte	subtítulos ocultos	sous-titres codés	クローズドキャプション	legendas ocultas	隐藏式字幕
+cloud	Wolke	nube	nuage	雲	nuvem	云
+cloud arrow down	Wolke mit Pfeil unten	nube con flecha abajo	nuage avec flèche bas	クラウド（ダウンロード）	nuvem com seta para baixo	云（向下箭头）
+cloud arrow up	Wolke mit Pfeil oben	nube con flecha arriba	nuage avec flèche haut	クラウド（アップロード）	nuvem com seta para cima	云（向上箭头）
+cloud check	Wolke mit Häkchen	nube con marca de verificación	nuage avec coche	クラウド（チェック）	nuvem com marca de seleção	云（勾选）
+cloud fog	Wolke mit Nebel	nube con niebla	nuage avec brouillard	霧の雲	nuvem com neblina	雾
+cloud lightning	Wolke mit Blitz	nube con rayo	nuage avec éclair	雷雲	nuvem com raio	雷云
+cloud moon	Wolke mit Mond	nube con luna	nuage avec lune	雲と月	nuvem com lua	云与月亮
+cloud rain	Wolke mit Regen	nube con lluvia	nuage avec pluie	雨雲	nuvem com chuva	雨云
+cloud slash	Wolke durchgestrichen	nube tachada	nuage barré	クラウド（斜線）	nuvem riscada	云（斜线）
+cloud snow	Wolke mit Schnee	nube con nieve	nuage avec neige	雪雲	nuvem com neve	雪云
+cloud sun	Wolke mit Sonne	nube con sol	nuage avec soleil	雲と太陽	nuvem com sol	云与太阳
+cloud warning	Wolke mit Warnung	nube con advertencia	nuage avec avertissement	クラウド（警告）	nuvem com alerta	云（警告）
+cloud x	Wolke mit X	nube con x	nuage avec x	クラウド（×）	nuvem com x	云（叉号）
+clover	Kleeblatt	trébol	trèfle	クローバー	trevo	四叶草
+club	Kreuz (Kartenfarbe)	naipe de tréboles	trèfle (carte)	クラブ	naipe de paus	梅花
+clueless	ahnungslos	despistado	perdu	無知	sem noção	一头雾水
+coat hanger	Kleiderbügel	percha	cintre	ハンガー	cabide	衣架
+coda logo	Coda-Logo	logotipo de Coda	logo Coda	Codaロゴ	logotipo do Coda	Coda 标志
+code	Code	código	code	コード	código	代码
+code block	Codeblock	bloque de código	bloc de code	コードブロック	bloco de código	代码块
+code simple	Code (einfach)	código simple	code simple	コード（シンプル）	código simples	代码（简易）
+codepen logo	CodePen-Logo	logotipo de CodePen	logo CodePen	CodePenロゴ	logotipo do CodePen	CodePen 标志
+codesandbox logo	CodeSandbox-Logo	logotipo de CodeSandbox	logo CodeSandbox	CodeSandboxロゴ	logotipo do CodeSandbox	CodeSandbox 标志
+coffee	Kaffee	café	café	コーヒー	café	咖啡
+coffee bean	Kaffeebohne	grano de café	grain de café	コーヒー豆	grão de café	咖啡豆
+coin	Münze	moneda	pièce	コイン	moeda	硬币
+coin vertical	Münze (vertikal)	moneda vertical	pièce verticale	コイン（縦）	moeda vertical	硬币（竖向）
+coins	Münzen	monedas	pièces	コイン（複数）	moedas	多枚硬币
+collapse	zusammenbrechen	colapso	s'effondrer	崩れ落ちる	colapso	倒下
+columns	Spalten	columnas	colonnes	列	colunas	分栏
+columns plus left	Spalten mit Plus links	columnas con más a la izquierda	colonnes avec plus à gauche	列（左に追加）	colunas com mais à esquerda	分栏（左加号）
+columns plus right	Spalten mit Plus rechts	columnas con más a la derecha	colonnes avec plus à droite	列（右に追加）	colunas com mais à direita	分栏（右加号）
+comfort	trösten	consuelo	réconforter	慰め	conforto	安慰
+command	Befehlstaste	comando	touche commande	コマンドキー	comando	Command 键
+compass	Kompass	brújula	boussole	コンパス	bússola	指南针
+compass rose	Windrose	rosa de los vientos	rose des vents	羅針図	rosa dos ventos	罗盘玫瑰
+compass tool	Zirkel	compás	compas	製図用コンパス	compasso	圆规
+computer tower	Computer-Tower	torre de computadora	tour d'ordinateur	タワー型コンピューター	torre de computador	电脑主机
+confetti	Konfetti	confeti	confettis	紙吹雪	confete	彩纸屑
+confident	selbstbewusst	seguro de sí mismo	confiant	自信満々	confiante	自信
+contactless payment	Kontaktloses Bezahlen	pago sin contacto	paiement sans contact	非接触決済	pagamento por aproximação	非接触支付
+content	zufrieden	contento	content	満足	contente	满足
+control	Strg-Taste	control	touche Ctrl	コントロールキー	controle	Control 键
+cookie	Keks	galleta	cookie	クッキー	biscoito	曲奇
+cooking pot	Kochtopf	olla	marmite	調理鍋	panela	炖锅
+cool	cool	genial	cool	クール	legal	酷
+copy	Kopieren	copiar	copier	コピー	copiar	复制
+copy simple	Kopieren (einfach)	copiar simple	copier (simple)	コピー（シンプル）	copiar simples	复制（简易）
+copyleft	Copyleft	copyleft	copyleft	コピーレフト	copyleft	Copyleft 标志
+copyright	Copyright	derechos de autor	copyright	著作権	direitos autorais	版权标志
+corners in	Ecken nach innen	esquinas hacia dentro	coins vers l'intérieur	角を内側へ	cantos para dentro	向内收缩
+corners out	Ecken nach außen	esquinas hacia fuera	coins vers l'extérieur	角を外側へ	cantos para fora	向外展开
+couch	Sofa	sofá	canapé	ソファ	sofá	沙发
+couple	Paar	pareja	couple	カップル	casal	情侣
+court basketball	Basketballfeld	cancha de baloncesto	terrain de basket	バスケットボールコート	quadra de basquete	篮球场
+cow	Kuh	vaca	vache	牛	vaca	牛
+cowboy hat	Cowboyhut	sombrero vaquero	chapeau de cow-boy	カウボーイハット	chapéu de cowboy	牛仔帽
+cozy	gemütlich	acogedor	douillet	ぬくぬく	aconchegante	惬意
+cpu	CPU	CPU	CPU	CPU	CPU	CPU
+crab	Krabbe	cangrejo	crabe	カニ	caranguejo	螃蟹
+crane	Kran	grúa	grue	クレーン	guindaste	起重机
+crane tower	Turmdrehkran	grúa torre	grue à tour	タワークレーン	guindaste torre	塔式起重机
+crawl	krabbeln	gatear	ramper	はいはい	engatinhar	爬行
+crazy	verrückt	loco	fou	クレイジー	maluco	疯狂
+credit card	Kreditkarte	tarjeta de crédito	carte de crédit	クレジットカード	cartão de crédito	信用卡
+cricket	Kricket	críquet	cricket	クリケット	críquete	板球
+crop	Zuschneiden	recortar	recadrer	トリミング	recortar	裁剪
+cross	Kreuz	cruz	croix	十字	cruz	十字架
+crosshair	Fadenkreuz	mira	réticule	照準	mira	十字准星
+crosshair simple	Fadenkreuz (einfach)	mira simple	réticule simple	照準（シンプル）	mira simples	十字准星（简易）
+crown	Krone	corona	couronne	王冠	coroa	王冠
+crown cross	Krone mit Kreuz	corona con cruz	couronne avec croix	王冠（十字）	coroa com cruz	十字王冠
+crown simple	Krone (einfach)	corona simple	couronne simple	王冠（シンプル）	coroa simples	王冠（简易）
+crumble	zerbröckeln	desmoronarse	s'effriter	ぼろぼろ	desmoronar	瓦解
+crush	verknallt	enamoramiento	coup de cœur	片思い	paixonite	暗恋
+crying	weinend	llorando	en pleurs	泣いている	chorando	哭泣
+cube	Würfel	cubo	cube	立方体	cubo	立方体
+cube focus	Würfel mit Fokus	cubo con enfoque	cube avec focus	立方体（フォーカス）	cubo com foco	立方体（聚焦）
+cube transparent	Würfel transparent	cubo transparente	cube transparent	立方体（透明）	cubo transparente	立方体（透明）
+cup	Tasse	taza	tasse	カップ	xícara	杯子
+curious	neugierig	curioso	curieux	好奇心	curioso	好奇
+currency btc	Währung Bitcoin	bitcoin (BTC)	devise bitcoin	通貨（BTC）	bitcoin (BTC)	比特币符号
+currency circle dollar	Währung Dollar im Kreis	dólar en círculo	devise dollar dans un cercle	通貨（丸付きドル）	dólar em círculo	圆形美元符号
+currency cny	Währung Yuan	yuan (CNY)	devise yuan	通貨（人民元）	yuan (CNY)	人民币符号
+currency dollar	Währung Dollar	dólar	devise dollar	通貨（ドル）	dólar	美元符号
+currency dollar simple	Währung Dollar (einfach)	dólar simple	devise dollar simple	通貨（ドル・シンプル）	dólar simples	美元符号（简易）
+currency eth	Währung Ethereum	ethereum (ETH)	devise ethereum	通貨（ETH）	ethereum (ETH)	以太币符号
+currency eur	Währung Euro	euro	devise euro	通貨（ユーロ）	euro	欧元符号
+currency gbp	Währung Pfund	libra esterlina	devise livre sterling	通貨（英ポンド）	libra esterlina	英镑符号
+currency inr	Währung Rupie	rupia india	devise roupie	通貨（インドルピー）	rupia indiana	印度卢比符号
+currency jpy	Währung Yen	yen	devise yen	通貨（円）	iene	日元符号
+currency krw	Währung Won	won	devise won	通貨（ウォン）	won	韩元符号
+currency kzt	Währung Tenge	tenge	devise tenge	通貨（テンゲ）	tenge	哈萨克斯坦坚戈符号
+currency ngn	Währung Naira	naira	devise naira	通貨（ナイラ）	naira	尼日利亚奈拉符号
+currency rub	Währung Rubel	rublo	devise rouble	通貨（ルーブル）	rublo	俄罗斯卢布符号
+cursor	Mauszeiger	cursor	curseur	カーソル	cursor	光标
+cursor click	Mauszeiger mit Klick	clic de cursor	curseur avec clic	カーソル（クリック）	clique do cursor	光标（点击）
+cursor text	Textcursor	cursor de texto	curseur de texte	テキストカーソル	cursor de texto	文本光标
+cylinder	Zylinder	cilindro	cylindre	円柱	cilindro	圆柱体
+dance	tanzen	bailar	danser	ダンス	dançar	跳舞
+dash	sprinten	salir corriendo	foncer	ダッシュ	sair correndo	冲刺
+database	Datenbank	base de datos	base de données	データベース	banco de dados	数据库
+dead	tot	muerto	mort	死亡	morto	死掉
+deadpan	ausdruckslos	inexpresivo	pince-sans-rire	真顔	inexpressivo	冷面
+deal with it	damit klarkommen	asúmelo	faites avec	受け入れろ	aguenta	接受现实
+deep	tief	profundo	profond	深い	profundo	深深
+deep bow	tiefe Verbeugung	reverencia profunda	révérence profonde	深々とお辞儀	reverência profunda	深鞠躬
+defeated	geschlagen	derrotado	vaincu	敗北	derrotado	战败
+desk	Schreibtisch	escritorio	bureau	机	escrivaninha	书桌
+desktop	Desktop	computadora de escritorio	ordinateur de bureau	デスクトップ	computador de mesa	台式显示器
+desktop tower	Desktop-Tower	torre de escritorio	tour de bureau	デスクトップ（タワー）	torre de mesa	台式机主机
+despair	Verzweiflung	desesperación	désespoir	絶望	desespero	绝望
+detective	Detektiv	detective	détective	探偵	detetive	侦探
+dev to logo	DEV-Logo	logotipo de DEV	logo DEV	DEV Communityロゴ	logotipo do DEV	dev.to 标志
+devastated	am Boden zerstört	devastado	dévasté	打ちひしがれる	devastado	痛不欲生
+device mobile	Mobilgerät	teléfono móvil	appareil mobile	モバイル端末	celular	手机
+device mobile camera	Mobilgerät mit Kamera	teléfono móvil con cámara	appareil mobile avec appareil photo	モバイル端末（カメラ）	celular com câmera	手机（摄像头）
+device mobile slash	Mobilgerät durchgestrichen	teléfono móvil tachado	appareil mobile barré	モバイル端末（斜線）	celular riscado	手机（斜线）
+device mobile speaker	Mobilgerät mit Lautsprecher	teléfono móvil con altavoz	appareil mobile avec haut-parleur	モバイル端末（スピーカー）	celular com alto-falante	手机（扬声器）
+device rotate	Gerät drehen	girar dispositivo	rotation de l'appareil	端末の回転	girar dispositivo	设备旋转
+device tablet	Tablet	tableta	tablette	タブレット端末	tablet	平板电脑
+device tablet camera	Tablet mit Kamera	tableta con cámara	tablette avec appareil photo	タブレット端末（カメラ）	tablet com câmera	平板电脑（摄像头）
+device tablet speaker	Tablet mit Lautsprecher	tableta con altavoz	tablette avec haut-parleur	タブレット端末（スピーカー）	tablet com alto-falante	平板电脑（扬声器）
+devices	Geräte	dispositivos	appareils	複数の端末	dispositivos	多设备
+diamond	Raute	rombo	losange	ひし形	losango	菱形
+diamonds four	Vier Rauten	cuatro rombos	quatre losanges	ひし形（4つ）	quatro losangos	四个菱形
+dice five	Würfel Fünf	dado cinco	dé cinq	サイコロ（5）	dado cinco	骰子（五点）
+dice four	Würfel Vier	dado cuatro	dé quatre	サイコロ（4）	dado quatro	骰子（四点）
+dice one	Würfel Eins	dado uno	dé un	サイコロ（1）	dado um	骰子（一点）
+dice six	Würfel Sechs	dado seis	dé six	サイコロ（6）	dado seis	骰子（六点）
+dice three	Würfel Drei	dado tres	dé trois	サイコロ（3）	dado três	骰子（三点）
+dice two	Würfel Zwei	dado dos	dé deux	サイコロ（2）	dado dois	骰子（两点）
+disapproval	Missbilligung	desaprobación	désapprobation	不賛成	desaprovação	不赞同
+disbelief	Unglaube	incredulidad	incrédulité	信じられない	descrença	难以置信
+disc	Disc	disco	disque	ディスク	disco	光盘
+disco ball	Discokugel	bola de discoteca	boule à facettes	ミラーボール	globo de discoteca	迪斯科球
+discord logo	Discord-Logo	logotipo de Discord	logo Discord	Discordロゴ	logotipo do Discord	Discord 标志
+dismay	Bestürzung	consternación	consternation	狼狽	consternação	惊慌
+divide	Division	dividir	division	割り算	dividir	除号
+dizzy	schwindelig	mareado	étourdi	めまい	tonto	头晕
+dna	DNS	ADN	ADN	DNA	DNA	DNA
+dog	Hund	perro	chien	犬	cachorro	狗
+done	fertig	harto	terminé	もう終わり	farto	受够了
+door	Tür	puerta	porte	ドア	porta	门
+door open	Tür offen	puerta abierta	porte ouverte	開いたドア	porta aberta	开着的门
+dot	Punkt	punto	point	点	ponto	圆点
+dot outline	Punkt (Umriss)	punto con contorno	point (contour)	点（輪郭）	ponto com contorno	圆点（轮廓）
+dots nine	Neun Punkte	nueve puntos	neuf points	ドット（9つ）	nove pontos	九个点
+dots six	Sechs Punkte	seis puntos	six points	ドット（6つ）	seis pontos	六个点
+dots six vertical	Sechs Punkte (vertikal)	seis puntos verticales	six points (vertical)	ドット（6つ・縦）	seis pontos verticais	六个点（竖向）
+dots three	Drei Punkte	tres puntos	trois points	ドット（3つ）	três pontos	三个点
+dots three circle	Drei Punkte im Kreis	tres puntos en círculo	trois points dans un cercle	ドット（3つ・丸）	três pontos em círculo	圆形三个点
+dots three circle vertical	Drei Punkte im Kreis (vertikal)	tres puntos en círculo vertical	trois points dans un cercle (vertical)	ドット（3つ・丸・縦）	três pontos em círculo vertical	圆形三个点（竖向）
+dots three outline	Drei Punkte (Umriss)	tres puntos con contorno	trois points (contour)	ドット（3つ・輪郭）	três pontos com contorno	三个点（轮廓）
+dots three outline vertical	Drei Punkte (Umriss, vertikal)	tres puntos con contorno vertical	trois points (contour, vertical)	ドット（3つ・輪郭・縦）	três pontos com contorno vertical	三个点（轮廓，竖向）
+dots three vertical	Drei Punkte (vertikal)	tres puntos verticales	trois points (vertical)	ドット（3つ・縦）	três pontos verticais	三个点（竖向）
+double table flip	doppelter Tischwurf	volcar dos mesas	double renversement de table	ダブルちゃぶ台返し	virar duas mesas	双掀桌
+doubt	Zweifel	duda	doute	疑い	dúvida	怀疑
+down	niedergeschlagen	abatido	abattu	落ち込み	abatido	低落
+download	Herunterladen	descargar	télécharger	ダウンロード	baixar	下载
+download simple	Herunterladen (einfach)	descargar simple	télécharger (simple)	ダウンロード（シンプル）	baixar simples	下载（简易）
+dress	Kleid	vestido	robe	ドレス	vestido	连衣裙
+dresser	Kommode	cómoda	commode	ドレッサー	cômoda	梳妆柜
+dribbble logo	Dribbble-Logo	logotipo de Dribbble	logo Dribbble	Dribbbleロゴ	logotipo do Dribbble	Dribbble 标志
+drink	trinken	bebida	boire	飲む	bebida	喝酒
+drone	Drohne	dron	drone	ドローン	drone	无人机
+drooping	hängend	decaído	affaissé	しょんぼり	caído	垂头丧气
+drop	Tropfen	gota	goutte	しずく	gota	水滴
+drop half	Tropfen halb gefüllt	gota mitad	goutte à moitié pleine	しずく（半分）	gota metade	水滴（半满）
+drop half bottom	Tropfen halb gefüllt (unten)	gota mitad inferior	goutte à moitié pleine (bas)	しずく（下半分）	gota metade inferior	水滴（下半满）
+drop simple	Tropfen (einfach)	gota simple	goutte simple	しずく（シンプル）	gota simples	水滴（简易）
+drop slash	Tropfen durchgestrichen	gota tachada	goutte barrée	しずく（斜線）	gota riscada	水滴（斜线）
+dropbox logo	Dropbox-Logo	logotipo de Dropbox	logo Dropbox	Dropboxロゴ	logotipo do Dropbox	Dropbox 标志
+dull	fade	apagado	terne	つまらない	sem graça	呆板
+dunno	keine Ahnung	ni idea	aucune idée	知らない	sei lá	不知道
+duo	Duo	dúo	duo	二人組	dupla	二人组
+ear	Ohr	oreja	oreille	耳	orelha	耳朵
+ear slash	Ohr durchgestrichen	oreja tachada	oreille barrée	耳（斜線）	orelha riscada	耳朵（斜线）
+ears	Ohren	orejas	oreilles	耳（動物）	orelhas	双耳
+eat	essen	comer	manger	食べる	comer	吃
+eep	huch	eep	iiik	ひえっ	eep	吓一跳
+egg	Ei	huevo	œuf	卵	ovo	蛋
+egg crack	Ei mit Riss	huevo agrietado	œuf fêlé	割れた卵	ovo rachado	裂开的蛋
+eh	äh	eh	euh	えー	eh	呃
+eject	Auswerfen	expulsar	éjecter	取り出し	ejetar	弹出
+eject simple	Auswerfen (einfach)	expulsar simple	éjecter (simple)	取り出し（シンプル）	ejetar simples	弹出（简易）
+elevator	Aufzug	ascensor	ascenseur	エレベーター	elevador	电梯
+ellipsis	Auslassungspunkte	puntos suspensivos	points de suspension	三点リーダー	reticências	省略号
+embarrassed	verlegen	apenado	embarrassé	照れる	sem jeito	难为情
+embrace	umarmen	abrazar	étreinte	抱擁	abraçar	相拥
+emoticon	Emoticon	emoticono	émoticône	顔文字	emoticon	颜文字
+empty	leere Menge	conjunto vacío	ensemble vide	空集合	conjunto vazio	空集
+energetic	energiegeladen	enérgico	énergique	元気いっぱい	enérgico	精力充沛
+energy	Energie	energía	énergie	エネルギー	energia	能量
+engine	Motor	motor	moteur	エンジン	motor	发动机
+envelope	Umschlag	sobre	enveloppe	封筒	envelope	信封
+envelope open	Umschlag geöffnet	sobre abierto	enveloppe ouverte	開いた封筒	envelope aberto	打开的信封
+envelope simple	Umschlag (einfach)	sobre simple	enveloppe simple	封筒（シンプル）	envelope simples	信封（简易）
+envelope simple open	Umschlag (einfach, geöffnet)	sobre simple abierto	enveloppe simple ouverte	開いた封筒（シンプル）	envelope simples aberto	打开的信封（简易）
+equalizer	Equalizer	ecualizador	égaliseur	イコライザー	equalizador	均衡器
+equals	Gleichheitszeichen	igual	égal	等号	igual	等号
+eraser	Radiergummi	borrador	gomme	消しゴム	borracha	橡皮擦
+escalator down	Rolltreppe abwärts	escalera mecánica bajando	escalator descendant	エスカレーター（下り）	escada rolante descendo	下行扶梯
+escalator up	Rolltreppe aufwärts	escalera mecánica subiendo	escalator montant	エスカレーター（上り）	escada rolante subindo	上行扶梯
+escape	fliehen	escapar	s'échapper	逃げる	fugir	逃跑
+exam	Prüfung	examen	examen	試験	prova	试卷
+excited	aufgeregt	emocionado	excité	ワクワク	empolgado	兴奋
+exclamation mark	Ausrufezeichen	signo de exclamación	point d'exclamation	感嘆符	ponto de exclamação	感叹号
+exclude	Ausschluss	excluir	exclusion	除外	excluir	排除
+exclude square	Ausschluss (Quadrat)	excluir cuadrado	exclusion (carré)	除外（四角）	excluir quadrado	排除（方形）
+excuse	Verzeihung	excusa	pardon	言い訳	justificativa	请见谅
+exhausted	erschöpft	agotado	épuisé	疲れ果てる	exausto	精疲力竭
+export	Exportieren	exportar	exporter	エクスポート	exportar	导出
+eye	Auge	ojo	œil	目	olho	眼睛
+eye closed	Auge geschlossen	ojo cerrado	œil fermé	閉じた目	olho fechado	闭眼
+eye slash	Auge durchgestrichen	ojo tachado	œil barré	目（斜線）	olho riscado	眼睛（斜线）
+eyedropper	Pipette	cuentagotas	pipette	スポイト	conta-gotas	吸管
+eyedropper sample	Pipette mit Probe	cuentagotas con muestra	pipette avec échantillon	スポイト（サンプル）	conta-gotas com amostra	吸管（取样）
+eyeglasses	Brille	anteojos	lunettes de vue	眼鏡	óculos de grau	眼镜
+eyes	Augen	ojos	yeux	両目	olhos	一双眼睛
+eyes pop	Glubschaugen	ojos saltones	yeux écarquillés	目が飛び出す	olhos arregalados	瞪大眼睛
+face	Gesicht	cara	visage	顔	rosto	脸
+face mask	Gesichtsmaske	mascarilla	masque de protection	マスク	máscara facial	口罩
+facebook logo	Facebook-Logo	logotipo de Facebook	logo Facebook	Facebookロゴ	logotipo do Facebook	Facebook 标志
+facepalm	Facepalm	mano en la cara	facepalm	顔に手を当てる	mão no rosto	捂脸
+factory	Fabrik	fábrica	usine	工場	fábrica	工厂
+faders	Schieberegler	faders	curseurs de réglage	フェーダー	faders	推子
+faders horizontal	Schieberegler (horizontal)	faders horizontales	curseurs de réglage horizontaux	フェーダー（水平）	faders horizontais	推子（水平）
+faint	ohnmächtig	desmayo	s'évanouir	気絶	desmaio	昏倒
+fallout shelter	Atomschutzbunker	refugio antinuclear	abri antiatomique	核シェルター	abrigo antinuclear	核避难所
+fan	Ventilator	ventilador	ventilateur	扇風機	ventilador	风扇
+fangs	Fangzähne	colmillos	crocs	牙	presas	獠牙
+farm	Bauernhof	granja	ferme	農場	fazenda	农场
+fast forward	Vorspulen	avance rápido	avance rapide	早送り	avanço rápido	快进
+fast forward circle	Vorspulen im Kreis	avance rápido en círculo	avance rapide dans un cercle	早送り（丸）	avanço rápido em círculo	快进（圆形）
+feather	Feder	pluma	plume	羽根	pena	羽毛
+fed up	die Nase voll	hastiado	ras-le-bol	うんざり	de saco cheio	厌烦
+fediverse logo	Fediverse-Logo	logotipo de Fediverse	logo Fediverse	フェディバースロゴ	logotipo do Fediverse	Fediverse 标志
+fighting	im Kampf	peleando	en plein combat	ファイト	brigando	奋战
+figma logo	Figma-Logo	logotipo de Figma	logo Figma	Figmaロゴ	logotipo do Figma	Figma 标志
+file	Datei	archivo	fichier	ファイル	arquivo	文件
+file archive	Archivdatei	archivo comprimido	fichier d'archive	ファイル（アーカイブ）	arquivo compactado	归档文件
+file arrow down	Datei mit Pfeil unten	archivo con flecha abajo	fichier avec flèche bas	ファイル（下矢印）	arquivo com seta para baixo	文件（向下箭头）
+file arrow up	Datei mit Pfeil oben	archivo con flecha arriba	fichier avec flèche haut	ファイル（上矢印）	arquivo com seta para cima	文件（向上箭头）
+file audio	Audiodatei	archivo de audio	fichier audio	ファイル（音声）	arquivo de áudio	音频文件
+file c	C-Datei	archivo C	fichier C	ファイル（C）	arquivo C	C 文件
+file c sharp	C#-Datei	archivo C#	fichier C#	ファイル（C#）	arquivo C#	C# 文件
+file cloud	Cloud-Datei	archivo en la nube	fichier cloud	ファイル（クラウド）	arquivo na nuvem	文件（云）
+file code	Codedatei	archivo de código	fichier de code	ファイル（コード）	arquivo de código	代码文件
+file cpp	C++-Datei	archivo C++	fichier C++	ファイル（C++）	arquivo C++	C++ 文件
+file css	CSS-Datei	archivo CSS	fichier CSS	ファイル（CSS）	arquivo CSS	CSS 文件
+file csv	CSV-Datei	archivo CSV	fichier CSV	ファイル（CSV）	arquivo CSV	CSV 文件
+file dashed	Datei gestrichelt	archivo discontinuo	fichier en pointillés	ファイル（破線）	arquivo tracejado	文件（虚线）
+file doc	DOC-Datei	archivo DOC	fichier DOC	ファイル（DOC）	arquivo DOC	DOC 文件
+file html	HTML-Datei	archivo HTML	fichier HTML	ファイル（HTML）	arquivo HTML	HTML 文件
+file image	Bilddatei	archivo de imagen	fichier image	ファイル（画像）	arquivo de imagem	图片文件
+file ini	INI-Datei	archivo INI	fichier INI	ファイル（INI）	arquivo INI	INI 文件
+file jpg	JPG-Datei	archivo JPG	fichier JPG	ファイル（JPG）	arquivo JPG	JPG 文件
+file js	JS-Datei	archivo JS	fichier JS	ファイル（JS）	arquivo JS	JS 文件
+file jsx	JSX-Datei	archivo JSX	fichier JSX	ファイル（JSX）	arquivo JSX	JSX 文件
+file lock	Datei mit Schloss	archivo con candado	fichier avec cadenas	ファイル（ロック）	arquivo com cadeado	文件（锁）
+file magnifying glass	Datei mit Lupe	archivo con lupa	fichier avec loupe	ファイル（虫眼鏡）	arquivo com lupa	文件（放大镜）
+file md	MD-Datei	archivo MD	fichier MD	ファイル（MD）	arquivo MD	MD 文件
+file minus	Datei mit Minus	archivo con menos	fichier avec moins	ファイル（マイナス）	arquivo com menos	文件（减号）
+file pdf	PDF-Datei	archivo PDF	fichier PDF	ファイル（PDF）	arquivo PDF	PDF 文件
+file plus	Datei mit Plus	archivo con más	fichier avec plus	ファイル（プラス）	arquivo com mais	文件（加号）
+file png	PNG-Datei	archivo PNG	fichier PNG	ファイル（PNG）	arquivo PNG	PNG 文件
+file ppt	PPT-Datei	archivo PPT	fichier PPT	ファイル（PPT）	arquivo PPT	PPT 文件
+file py	PY-Datei	archivo PY	fichier PY	ファイル（PY）	arquivo PY	PY 文件
+file rs	RS-Datei	archivo RS	fichier RS	ファイル（RS）	arquivo RS	RS 文件
+file sql	SQL-Datei	archivo SQL	fichier SQL	ファイル（SQL）	arquivo SQL	SQL 文件
+file svg	SVG-Datei	archivo SVG	fichier SVG	ファイル（SVG）	arquivo SVG	SVG 文件
+file text	Textdatei	archivo de texto	fichier texte	ファイル（テキスト）	arquivo de texto	文本文件
+file ts	TS-Datei	archivo TS	fichier TS	ファイル（TS）	arquivo TS	TS 文件
+file tsx	TSX-Datei	archivo TSX	fichier TSX	ファイル（TSX）	arquivo TSX	TSX 文件
+file txt	TXT-Datei	archivo TXT	fichier TXT	ファイル（TXT）	arquivo TXT	TXT 文件
+file video	Videodatei	archivo de video	fichier vidéo	ファイル（動画）	arquivo de vídeo	视频文件
+file vue	Vue-Datei	archivo VUE	fichier Vue	ファイル（Vue）	arquivo VUE	Vue 文件
+file x	Datei mit X	archivo con x	fichier avec x	ファイル（×）	arquivo com x	文件（叉号）
+file xls	XLS-Datei	archivo XLS	fichier XLS	ファイル（XLS）	arquivo XLS	XLS 文件
+file zip	ZIP-Datei	archivo ZIP	fichier ZIP	ファイル（ZIP）	arquivo ZIP	ZIP 文件
+files	Dateien	archivos	fichiers	ファイル（複数）	arquivos	多个文件
+film reel	Filmrolle	carrete de película	bobine de film	フィルムリール	rolo de filme	胶片卷
+film script	Drehbuch	guion de película	scénario	映画の脚本	roteiro de filme	电影剧本
+film slate	Filmklappe	claqueta	clap de cinéma	カチンコ	claquete	场记板
+film strip	Filmstreifen	tira de película	pellicule	フィルムストリップ	tira de filme	胶片条
+fine	in Ordnung	bien	ça va	大丈夫	tudo bem	还行
+finger gun	Fingerpistole	pistola con los dedos	pistolet avec les doigts	指ピストル	arminha com os dedos	手枪手势
+fingerprint	Fingerabdruck	huella dactilar	empreinte digitale	指紋	impressão digital	指纹
+fingerprint simple	Fingerabdruck (einfach)	huella dactilar simple	empreinte digitale simple	指紋（シンプル）	impressão digital simples	指纹（简易）
+finn the human	Finn der Mensch	Finn el humano	Finn l'humain	フィン・ザ・ヒューマン	Finn, o humano	人类芬恩
+fire	Feuer	fuego	feu	火	fogo	火
+fire extinguisher	Feuerlöscher	extintor	extincteur	消火器	extintor de incêndio	灭火器
+fire simple	Feuer (einfach)	fuego simple	feu simple	火（シンプル）	fogo simples	火（简易）
+fire truck	Feuerwehrauto	camión de bomberos	camion de pompiers	消防車	caminhão de bombeiros	消防车
+first aid	Erste Hilfe	primeros auxilios	premiers secours	救急	primeiros socorros	急救
+first aid kit	Erste-Hilfe-Kasten	botiquín de primeros auxilios	trousse de premiers secours	救急箱	kit de primeiros socorros	急救包
+fish	Fisch	pez	poisson	魚	peixe	鱼
+fish simple	Fisch (einfach)	pez simple	poisson simple	魚（シンプル）	peixe simples	鱼（简易）
+fist bump	Faustgruß	choque de puños	check du poing	グータッチ	soquinho	碰拳
+flag	Flagge	bandera	drapeau	旗	bandeira	旗帜
+flag banner	Fahne	bandera estandarte	bannière	旗（バナー）	bandeira estandarte	横幅旗
+flag banner fold	Fahne mit Falte	bandera estandarte doblada	bannière pliée	旗（バナー・折り返し）	bandeira estandarte dobrada	折叠横幅旗
+flag checkered	Zielflagge	bandera de cuadros	drapeau à damier	チェッカーフラッグ	bandeira quadriculada	方格旗
+flag pennant	Wimpel	banderín	fanion	三角旗	flâmula	三角旗
+flame	Flamme	llama	flamme	炎	chama	火焰
+flap	flattern	aletear	battre des ailes	羽ばたく	bater asas	拍翅
+flashlight	Taschenlampe	linterna	lampe de poche	懐中電灯	lanterna	手电筒
+flask	Kolben	matraz	fiole	フラスコ	frasco	烧瓶
+flat	flach	liso	plat	フラット	monótono	平淡
+flinch	zusammenzucken	sobresalto	tressaillir	ひるむ	sobressalto	退缩
+flip	umkippen	voltear	retourner	ひっくり返す	virar	翻转
+flip horizontal	Horizontal spiegeln	voltear horizontalmente	retourner horizontalement	左右反転	virar horizontalmente	水平翻转
+flip vertical	Vertikal spiegeln	voltear verticalmente	retourner verticalement	上下反転	virar verticalmente	垂直翻转
+flirt	flirten	coquetear	flirter	いちゃつく	flertar	调情
+flop	plumpsen	desplomarse	s'affaler	ぐったり	desabar	瘫倒
+floppy disk	Diskette	disquete	disquette	フロッピーディスク	disquete	软盘
+floppy disk back	Diskette (Rückseite)	disquete trasero	disquette (dos)	フロッピーディスク（背面）	disquete verso	软盘（背面）
+flow arrow	Flusspfeil	flecha de flujo	flèche de flux	フロー矢印	seta de fluxo	流程箭头
+flower	Blume	flor	fleur	花	flor	花
+flower lotus	Lotusblume	flor de loto	fleur de lotus	蓮の花	flor de lótus	莲花
+flower tulip	Tulpe	tulipán	tulipe	チューリップ	tulipa	郁金香
+fluffy	flauschig	esponjoso	duveteux	ふわふわ	peludinho	毛茸茸
+flustered	durcheinander	turbado	troublé	あたふた	atrapalhado	慌乱
+flying saucer	Fliegende Untertasse	platillo volador	soucoupe volante	空飛ぶ円盤	disco voador	飞碟
+folder	Ordner	carpeta	dossier	フォルダー	pasta	文件夹
+folder dashed	Ordner gestrichelt	carpeta discontinua	dossier en pointillés	フォルダー（破線）	pasta tracejada	文件夹（虚线）
+folder lock	Ordner mit Schloss	carpeta con candado	dossier avec cadenas	フォルダー（ロック）	pasta com cadeado	文件夹（锁）
+folder minus	Ordner mit Minus	carpeta con menos	dossier avec moins	フォルダー（マイナス）	pasta com menos	文件夹（减号）
+folder open	Ordner geöffnet	carpeta abierta	dossier ouvert	開いたフォルダー	pasta aberta	打开的文件夹
+folder plus	Ordner mit Plus	carpeta con más	dossier avec plus	フォルダー（プラス）	pasta com mais	文件夹（加号）
+folder simple	Ordner (einfach)	carpeta simple	dossier simple	フォルダー（シンプル）	pasta simples	文件夹（简易）
+folder simple dashed	Ordner (einfach) gestrichelt	carpeta simple discontinua	dossier simple en pointillés	フォルダー（シンプル・破線）	pasta simples tracejada	文件夹（简易，虚线）
+folder simple lock	Ordner (einfach) mit Schloss	carpeta simple con candado	dossier simple avec cadenas	フォルダー（シンプル・ロック）	pasta simples com cadeado	文件夹（简易，锁）
+folder simple minus	Ordner (einfach) mit Minus	carpeta simple con menos	dossier simple avec moins	フォルダー（シンプル・マイナス）	pasta simples com menos	文件夹（简易，减号）
+folder simple plus	Ordner (einfach) mit Plus	carpeta simple con más	dossier simple avec plus	フォルダー（シンプル・プラス）	pasta simples com mais	文件夹（简易，加号）
+folder simple star	Ordner (einfach) mit Stern	carpeta simple con estrella	dossier simple avec étoile	フォルダー（シンプル・星）	pasta simples com estrela	文件夹（简易，星标）
+folder simple user	Ordner (einfach) mit Person	carpeta simple con usuario	dossier simple avec personne	フォルダー（シンプル・ユーザー）	pasta simples com usuário	文件夹（简易，用户）
+folder star	Ordner mit Stern	carpeta con estrella	dossier avec étoile	フォルダー（星）	pasta com estrela	文件夹（星标）
+folder user	Ordner mit Person	carpeta con usuario	dossier avec personne	フォルダー（ユーザー）	pasta com usuário	文件夹（用户）
+folders	Mehrere Ordner	carpetas	plusieurs dossiers	フォルダー（複数）	pastas	多个文件夹
+football	American Football	fútbol americano	football américain	アメリカンフットボール	futebol americano	美式橄榄球
+football helmet	Football-Helm	casco de fútbol americano	casque de football américain	アメリカンフットボールのヘルメット	capacete de futebol americano	橄榄球头盔
+footprints	Fußspuren	huellas	empreintes de pas	足跡	pegadas	脚印
+forever	für immer	para siempre	pour toujours	永遠	para sempre	永远
+forgive	vergeben	perdonar	pardonner	許す	perdoar	原谅
+forgive me	verzeih mir	perdóname	pardonne-moi	許して	me perdoe	请原谅我
+fork knife	Gabel und Messer	tenedor y cuchillo	fourchette et couteau	フォークとナイフ	garfo e faca	刀叉
+four k	4K	4K	4K	4K	4K	4K
+frame corners	Rahmenecken	esquinas de marco	coins du cadre	フレームの角	cantos de moldura	边角框
+framer logo	Framer-Logo	logotipo de Framer	logo Framer	Framerロゴ	logotipo do Framer	Framer 标志
+friendly	freundlich	amistoso	amical	フレンドリー	amigável	友好
+friends	Freunde	amigos	amis	友達	amigos	朋友
+frog	Frosch	rana	grenouille	カエル	sapo	青蛙
+frown	Stirnrunzeln	ceño fruncido	froncement de sourcils	しかめっ面	testa franzida	皱眉
+fume	schäumen	echar humo	fulminer	憤慨	fumegar	冒火
+fuming	wutschnaubend	echando humo	fumant de colère	激高	soltando fumaça	怒气冲冲
+function	Funktion	función	fonction	関数	função	函数
+funnel	Filter	embudo	filtre	フィルター	funil	漏斗
+funnel simple	Filter (einfach)	embudo simple	filtre simple	フィルター（シンプル）	funil simples	漏斗（简易）
+funnel simple x	Filter (einfach) mit X	embudo simple con x	filtre simple avec x	フィルター（シンプル・×）	funil simples com x	漏斗（简易，叉号）
+funnel x	Filter mit X	embudo con x	filtre avec x	フィルター（×）	funil com x	漏斗（叉号）
+furious	rasend	furioso	furieux	猛烈に怒る	furioso	狂怒
+game controller	Gamecontroller	mando de juego	manette de jeu	ゲームコントローラー	controle de videogame	游戏手柄
+gaming	Gaming	jugando	jeu vidéo	ゲーム中	jogando	打游戏
+ganbare	Ganbare	ganbare	ganbare	がんばれ	ganbare	加油
+garage	Garage	garaje	garage	ガレージ	garagem	车库
+gas can	Benzinkanister	bidón de gasolina	jerrican	ガソリン缶	galão de gasolina	汽油桶
+gas pump	Zapfsäule	surtidor de gasolina	pompe à essence	給油機	bomba de gasolina	加油泵
+gasp	nach Luft schnappen	jadeo	souffle coupé	はっと息をのむ	arfar	倒吸一口气
+gauge	Anzeige	indicador	jauge	ゲージ	medidor	仪表
+gavel	Richterhammer	mazo de juez	marteau de juge	木槌	martelo de juiz	法槌
+gear	Zahnrad	engranaje	roue dentée	歯車	engrenagem	齿轮
+gear fine	Zahnrad (fein)	engranaje fino	roue dentée fine	歯車（細）	engrenagem fina	精细齿轮
+gear six	Zahnrad (sechs Zähne)	engranaje de seis	roue dentée à six dents	歯車（6歯）	engrenagem de seis	六齿齿轮
+gender female	Geschlecht weiblich	género femenino	genre féminin	性別（女性）	gênero feminino	女性符号
+gender intersex	Geschlecht intersexuell	género intersexual	genre intersexe	性別（インターセックス）	gênero intersexo	间性符号
+gender male	Geschlecht männlich	género masculino	genre masculin	性別（男性）	gênero masculino	男性符号
+gender neuter	Geschlecht neutral	género neutro	genre neutre	性別（無性）	gênero neutro	无性别符号
+gender nonbinary	Geschlecht nicht-binär	género no binario	genre non binaire	性別（ノンバイナリー）	gênero não binário	非二元性别符号
+gender transgender	Geschlecht transgender	género transgénero	genre transgenre	性別（トランスジェンダー）	gênero transgênero	跨性别符号
+gentle	sanft	gentil	délicat	優しい	gentil	温柔
+gesture	Geste	gesto	geste	ジェスチャー	gesto	手势
+ghost	Geist	fantasma	fantôme	おばけ	fantasma	幽灵
+gif	GIF	GIF	GIF	GIF	GIF	GIF
+gift	Geschenk	regalo	cadeau	ギフト	presente	礼物
+giggle	kichern	risita	glousser	くすくす	risadinha	咯咯笑
+git branch	Git-Branch	rama de Git	branche Git	Gitブランチ	ramificação do Git	Git 分支
+git commit	Git-Commit	commit de Git	commit Git	Gitコミット	commit do Git	Git 提交
+git diff	Git-Diff	diferencias de Git	diff Git	Git差分	diferenças do Git	Git 差异
+git fork	Git-Fork	fork de Git	fork Git	Gitフォーク	fork do Git	Git 复刻
+git merge	Git-Merge	fusión de Git	fusion Git	Gitマージ	mesclagem do Git	Git 合并
+git pull request	Git-Pull-Request	pull request de Git	pull request Git	Gitプルリクエスト	pull request do Git	Git 拉取请求
+github logo	GitHub-Logo	logotipo de GitHub	logo GitHub	GitHubロゴ	logotipo do GitHub	GitHub 标志
+gitlab logo	GitLab-Logo	logotipo de GitLab	logo GitLab	GitLabロゴ	logotipo do GitLab	GitLab 标志
+gitlab logo simple	GitLab-Logo (einfach)	logotipo simple de GitLab	logo GitLab simple	GitLabロゴ（シンプル）	logotipo simples do GitLab	GitLab 标志（简易）
+give up	aufgeben	rendirse	abandonner	あきらめる	desistir	放弃
+glad	froh	complacido	ravi	嬉しい顔	satisfeito	高兴
+glare	funkelnder Blick	mirada fulminante	regard noir	にらむ	olhar fulminante	瞪眼
+glasses	Brillenträger	gafas	avec lunettes	メガネ	óculos	戴眼镜
+gleam	funkeln	destello	briller	きらり	brilho	闪亮
+globe	Globus	globo terráqueo	globe	地球	globo terrestre	地球
+globe hemisphere east	Globus östliche Hemisphäre	globo terráqueo hemisferio este	globe hémisphère est	地球（東半球）	globo terrestre hemisfério leste	地球（东半球）
+globe hemisphere west	Globus westliche Hemisphäre	globo terráqueo hemisferio oeste	globe hémisphère ouest	地球（西半球）	globo terrestre hemisfério oeste	地球（西半球）
+globe simple	Globus (einfach)	globo terráqueo simple	globe simple	地球（シンプル）	globo terrestre simples	地球（简易）
+globe simple x	Globus (einfach) mit X	globo terráqueo simple con x	globe simple avec x	地球（シンプル・×）	globo terrestre simples com x	地球（简易，叉号）
+globe stand	Globus mit Ständer	globo terráqueo con soporte	globe sur pied	地球儀	globo terrestre com suporte	地球仪
+globe x	Globus mit X	globo terráqueo con x	globe avec x	地球（×）	globo terrestre com x	地球（叉号）
+gloomy	düster	sombrío	sombre	陰鬱	sombrio	阴郁
+glum	mürrisch	cabizbajo	morose	ふさぎ込む	cabisbaixo	沮丧
+go	los	ir	allez	行け	ir	出发
+goggles	Schwimmbrille	gafas de natación	lunettes de natation	ゴーグル	óculos de natação	护目镜
+golf	Golf	golf	golf	ゴルフ	golfe	高尔夫
+good	gut	bueno	bien	良い	bom	好
+good luck	viel Glück	buena suerte	bonne chance	幸運を祈る	boa sorte	祝你好运
+good morning	guten Morgen	buenos días	bonne matinée	おはよう	bom dia	早上好
+good night	gute Nacht	buenas noches	bonne nuit	おやすみ	boa noite	晚安
+goodbye	Auf Wiedersehen	hasta luego	au revoir	さようなら	até logo	告别
+goodreads logo	Goodreads-Logo	logotipo de Goodreads	logo Goodreads	Goodreadsロゴ	logotipo do Goodreads	Goodreads 标志
+google cardboard logo	Google-Cardboard-Logo	logotipo de Google Cardboard	logo Google Cardboard	Google Cardboardロゴ	logotipo do Google Cardboard	Google Cardboard 标志
+google chrome logo	Google-Chrome-Logo	logotipo de Google Chrome	logo Google Chrome	Google Chromeロゴ	logotipo do Google Chrome	Google Chrome 标志
+google drive logo	Google-Drive-Logo	logotipo de Google Drive	logo Google Drive	Google ドライブロゴ	logotipo do Google Drive	Google Drive 标志
+google logo	Google-Logo	logotipo de Google	logo Google	Googleロゴ	logotipo do Google	Google 标志
+google photos logo	Google-Fotos-Logo	logotipo de Google Photos	logo Google Photos	Google フォトロゴ	logotipo do Google Photos	Google Photos 标志
+google play logo	Google-Play-Logo	logotipo de Google Play	logo Google Play	Google Playロゴ	logotipo do Google Play	Google Play 标志
+google podcasts logo	Google-Podcasts-Logo	logotipo de Google Podcasts	logo Google Podcasts	Google Podcastsロゴ	logotipo do Google Podcasts	Google Podcasts 标志
+gps	GPS	GPS	GPS	GPS	GPS	GPS
+gps fix	GPS Standort bestimmt	GPS fijado	GPS position trouvée	GPS（測位）	GPS fixado	GPS（定位）
+gps slash	GPS durchgestrichen	GPS tachado	GPS barré	GPS（斜線）	GPS riscado	GPS（斜线）
+gradient	Farbverlauf	degradado	dégradé	グラデーション	degradê	渐变
+graduation cap	Doktorhut	birrete	toque de diplômé	卒業帽	capelo	学士帽
+grains	Getreide	cereales	céréales	穀物	grãos	谷物
+grains slash	Getreide durchgestrichen	cereales tachados	céréales barrées	穀物（斜線）	grãos riscados	谷物（斜线）
+graph	Graph	grafo	graphe	グラフ（ノード）	grafo	关系图
+graphics card	Grafikkarte	tarjeta gráfica	carte graphique	グラフィックスカード	placa de vídeo	显卡
+grateful	dankbar	agradecido	reconnaissant	感謝	grato	感激
+greater than	größer als	mayor que	supérieur à	より大きい	maior que	大于
+greater than or equal	größer oder gleich	mayor o igual que	supérieur ou égal à	以上	maior ou igual a	大于或等于
+greeting	Begrüßung	salutación	salutations	挨拶	cumprimento	打招呼
+grid four	Raster mit vier Feldern	cuadrícula de cuatro	grille de quatre cases	グリッド（4）	grade de quatro	四宫格
+grid nine	Raster mit neun Feldern	cuadrícula de nueve	grille de neuf cases	グリッド（9）	grade de nove	九宫格
+grin	Grinsen	sonrisa amplia	grand sourire	にやり	sorriso largo	咧嘴笑
+growl	knurren	gruñir	grogner	うなる	rosnar	咆哮
+grr	grr	grr	grr	ぐるる	grr	低吼
+grumpy	griesgrämig	gruñón	grincheux	不機嫌	rabugento	暴躁
+guilty	schuldig	culpable	coupable	罪悪感	culpado	内疚
+guitar	Gitarre	guitarra	guitare	ギター	guitarra	吉他
+hair dryer	Föhn	secador de pelo	sèche-cheveux	ヘアドライヤー	secador de cabelo	吹风机
+hamburger	Hamburger	hamburguesa	hamburger	ハンバーガー	hambúrguer	汉堡
+hammer	Hammer	martillo	marteau	ハンマー	martelo	锤子
+hand	Hand	mano	main	手	mão	手
+hand arrow down	Hand mit Pfeil unten	mano con flecha abajo	main avec flèche bas	手（下矢印）	mão com seta para baixo	手（向下箭头）
+hand arrow up	Hand mit Pfeil oben	mano con flecha arriba	main avec flèche haut	手（上矢印）	mão com seta para cima	手（向上箭头）
+hand coins	Hand mit Münzen	mano con monedas	main avec pièces	手とコイン	mão com moedas	手与硬币
+hand deposit	Hand mit Einzahlung	mano depositando	main avec dépôt	手（入金）	mão depositando	手（存入）
+hand eye	Hand mit Auge	mano con ojo	main avec œil	手と目	mão com olho	手与眼睛
+hand fist	Faust	puño	poing	握りこぶし	punho	拳头
+hand grabbing	Hand greifend	mano agarrando	main qui attrape	つかむ手	mão agarrando	抓取的手
+hand heart	Hand mit Herz	mano con corazón	main avec cœur	ハートを持つ手	mão com coração	手捧爱心
+hand palm	Handfläche	palma de la mano	paume	手のひら	palma da mão	手掌
+hand peace	Friedenszeichen	mano de paz	signe de paix	ピースサイン	mão de paz	和平手势
+hand pointing	Hand zeigend	mano señalando	main qui pointe	指差し	mão apontando	手指指向
+hand soap	Handseife	jabón de manos	savon pour les mains	ハンドソープ	sabonete líquido	洗手液
+hand swipe left	Hand wischt nach links	mano deslizando a la izquierda	main balayant vers la gauche	手（左スワイプ）	mão deslizando para a esquerda	向左滑动手势
+hand swipe right	Hand wischt nach rechts	mano deslizando a la derecha	main balayant vers la droite	手（右スワイプ）	mão deslizando para a direita	向右滑动手势
+hand tap	Hand tippt	mano tocando	main qui tape	手（タップ）	mão tocando	点按手势
+hand waving	Winkende Hand	mano saludando	main qui salue	振っている手	mão acenando	挥手
+hand withdraw	Hand mit Abhebung	mano retirando	main avec retrait	手（出金）	mão retirando	手（取出）
+handbag	Handtasche	bolso	sac à main	ハンドバッグ	bolsa de mão	手提包
+handbag simple	Handtasche (einfach)	bolso simple	sac à main simple	ハンドバッグ（シンプル）	bolsa de mão simples	手提包（简易）
+hands	Hände	manos	mains	前足	mãos	双手
+hands clapping	Klatschende Hände	manos aplaudiendo	mains qui applaudissent	拍手	mãos aplaudindo	鼓掌
+hands praying	Betende Hände	manos rezando	mains en prière	祈りの手	mãos rezando	祈祷
+hands up	Hände hoch	manos arriba	mains en l'air	手を上げる	mãos para cima	举手
+handshake	Händedruck	apretón de manos	poignée de main	握手	aperto de mãos	握手
+hard drive	Festplatte	disco duro	disque dur	ハードドライブ	disco rígido	硬盘
+hard drives	Festplatten	discos duros	disques durs	ハードドライブ（複数）	discos rígidos	多个硬盘
+hard hat	Schutzhelm	casco de obra	casque de chantier	安全ヘルメット	capacete de obra	安全帽
+hash	Hashtag-Zeichen	numeral	dièse	ハッシュ記号	cerquilha	井号
+hash straight	Hashtag-Zeichen (gerade)	numeral recto	dièse droit	ハッシュ記号（直線）	cerquilha reta	井号（直线）
+head circuit	Kopf mit Schaltkreis	cabeza con circuitos	tête avec circuit	頭部回路	cabeça com circuitos	电路头像
+headlights	Scheinwerfer	faros	phares	ヘッドライト	faróis	前大灯
+headphones	Kopfhörer	auriculares	casque audio	ヘッドフォン	fones de ouvido	耳机
+headset	Headset	auriculares con micrófono	micro-casque	ヘッドセット	headset	头戴式耳麦
+heart	Herz	corazón	cœur	ハート	coração	爱心
+heart break	Herz mit Riss	corazón partido	cœur fissuré	割れたハート	coração quebrado	爱心（破碎）
+heart eyes	Herzaugen	ojos de corazón	yeux en cœur	ハートの目	olhos de coração	爱心眼
+heart half	Halbes Herz	corazón mitad	demi-cœur	半分のハート	coração metade	半颗爱心
+heart straight	Herz (gerade)	corazón recto	cœur droit	ハート（直線）	coração reto	爱心（直线）
+heart straight break	Herz (gerade) mit Riss	corazón recto partido	cœur droit fissuré	割れたハート（直線）	coração reto quebrado	爱心（直线，破碎）
+heartbeat	Herzschlag	latido	battement de cœur	心拍	batimento cardíaco	心跳
+heartbroken	untröstlich	desconsolado	cœur en miettes	傷心	arrasado	伤心欲绝
+hearts	Herzen	corazones	cœurs	ハート（複数）	corações	心心
+helpless	hilflos	indefenso	impuissant	無力	indefeso	无助
+hexagon	Sechseck	hexágono	hexagone	六角形	hexágono	六边形
+hey	hey	oye	hé	ねえ	ei	嘿
+hi	hi	qué tal	coucou	やあ	oi	嗨
+hide	verstecken	esconderse	se cacher	隠れる	esconder-se	躲藏
+hide face	Gesicht verstecken	taparse la cara	cacher son visage	顔を隠す	cobrir o rosto	遮脸
+hiding	versteckt	escondido	caché	身を隠す	escondido	躲起来
+high definition	HD	alta definición	haute définition	高解像度	alta definição	高清
+high five	Highfive	chócala	tope là	ハイタッチ	toca aqui	击掌
+high heel	High Heel	zapato de tacón	escarpin	ハイヒール	salto alto	高跟鞋
+highlighter	Textmarker	resaltador	surligneur	蛍光ペン	marca-texto	荧光笔
+highlighter circle	Textmarker (Kreis)	resaltador en círculo	surligneur (cercle)	蛍光ペン（丸）	marca-texto em círculo	荧光笔（圆形）
+hilarious	urkomisch	hilarante	hilarant	爆笑	hilário	爆笑
+hiss	zischen	siseo	siffler	シャーッ	chiado	嘶嘶
+hmm	hmm	hmm	hmm	うーん	hmm	嗯
+hmph	hmpf	hmph	pff	ふん	hmph	哼
+hockey	Eishockey	hockey	hockey	ホッケー	hóquei	冰球
+hold	festhalten	sostener	tenir	抱きしめる	segurar	抱住
+hold on	Moment	espera	attends	ちょっと待って	espera	等一下
+hoodie	Kapuzenpullover	sudadera con capucha	sweat à capuche	パーカー	moletom com capuz	连帽衫
+hooray	hurra	hurra	hourra	万歳三唱	oba	万岁
+hop	hopsen	saltito	sautiller	ぴょんぴょん	pulinho	跳跃
+hope	Hoffnung	esperanza	espoir	希望	esperança	希望
+hopeful	hoffnungsvoll	esperanzado	plein d'espoir	期待	esperançoso	满怀希望
+horror	Entsetzen	horror	horreur	恐怖	horror	惊恐
+horse	Pferd	caballo	cheval	馬	cavalo	马
+hospital	Krankenhaus	hospital	hôpital	病院	hospital	医院
+hourglass	Sanduhr	reloj de arena	sablier	砂時計	ampulheta	沙漏
+hourglass high	Sanduhr hoch	reloj de arena alto	sablier niveau haut	砂時計（多）	ampulheta alta	沙漏（上多）
+hourglass low	Sanduhr niedrig	reloj de arena bajo	sablier niveau bas	砂時計（少）	ampulheta baixa	沙漏（上少）
+hourglass medium	Sanduhr mittel	reloj de arena medio	sablier niveau moyen	砂時計（中）	ampulheta média	沙漏（中）
+hourglass simple	Sanduhr (einfach)	reloj de arena simple	sablier simple	砂時計（シンプル）	ampulheta simples	沙漏（简易）
+hourglass simple high	Sanduhr (einfach) hoch	reloj de arena simple alto	sablier simple niveau haut	砂時計（シンプル・多）	ampulheta simples alta	沙漏（简易，上多）
+hourglass simple low	Sanduhr (einfach) niedrig	reloj de arena simple bajo	sablier simple niveau bas	砂時計（シンプル・少）	ampulheta simples baixa	沙漏（简易，上少）
+hourglass simple medium	Sanduhr (einfach) mittel	reloj de arena simple medio	sablier simple niveau moyen	砂時計（シンプル・中）	ampulheta simples média	沙漏（简易，中）
+house	Haus	casa	maison	家	casa	房子
+house line	Haus mit Linie	casa con línea	maison avec ligne	家（線）	casa com linha	房子（线条）
+house simple	Haus (einfach)	casa simple	maison simple	家（シンプル）	casa simples	房子（简易）
+huff	schnaufen	resoplido	souffler	ふんっ	bufar	喘粗气
+huh	hä	¿eh?	hein	えっ	hã?	啊
+hum	summen	tararear	fredonner	鼻歌	cantarolar	哼歌
+humming	summend	tarareando	en fredonnant	ハミング	cantarolando	哼着小曲
+hurricane	Hurrikan	huracán	ouragan	ハリケーン	furacão	飓风
+hurry	beeilen	apurarse	se dépêcher	急ぐ	apressar-se	赶紧
+hurt	verletzt	herido	blessé	傷つく	machucado	受伤
+hypnotized	hypnotisiert	hipnotizado	hypnotisé	催眠状態	hipnotizado	被催眠
+i tried	ich habe es versucht	lo intenté	j'ai essayé	頑張ったよ	eu tentei	我尽力了
+ice cream	Eiscreme	helado	glace	アイスクリーム	sorvete	冰淇淋
+identification badge	Namensschild	credencial de identificación	badge d'identification	IDバッジ	crachá	身份徽章
+identification card	Ausweis	tarjeta de identificación	carte d'identité	IDカード	documento de identidade	身份证件
+idk	weiß nicht	no sé	je sais pas	わからない	não sei	不清楚
+image	Bild	imagen	image	画像	imagem	图片
+image broken	Bild defekt	imagen rota	image cassée	画像（破損）	imagem quebrada	图片（损坏）
+image square	Bild (Quadrat)	imagen cuadrada	image carrée	画像（四角）	imagem quadrada	图片（方形）
+images	Bilder	imágenes	images	画像（複数）	imagens	多张图片
+images square	Bilder (Quadrat)	imágenes cuadradas	images carrées	画像（複数・四角）	imagens quadradas	多张图片（方形）
+in love	verliebt	enamorado	amoureux	恋に落ちる	apaixonado	坠入爱河
+indifferent	gleichgültig	indiferente	indifférent	無関心	indiferente	漠不关心
+infinity	Unendlich	infinito	infini	無限大	infinito	无穷大
+info	Info	información	info	情報	informações	信息
+instagram logo	Instagram-Logo	logotipo de Instagram	logo Instagram	Instagramロゴ	logotipo do Instagram	Instagram 标志
+intersect	Schnittmenge	intersección de formas	intersection de formes	交差	interseção de formas	相交
+intersect square	Schnittmenge (Quadrat)	intersección de cuadrados	intersection de formes (carré)	交差（四角）	interseção de quadrados	相交（方形）
+intersect three	Schnittmenge aus drei Formen	intersección de tres	intersection de trois formes	交差（3つ）	interseção de três	三重相交
+intersection	Durchschnitt (Mengenlehre)	intersección de conjuntos	intersection (ensembles)	共通部分	interseção de conjuntos	交集
+invoice	Rechnung	factura	facture	請求書	fatura	发票
+irritated	gereizt	irritado	irrité	いらだつ	aborrecido	恼火
+island	Insel	isla	île	島	ilha	岛屿
+jar	Glas	frasco	bocal	瓶	pote	罐子
+jar label	Glas mit Etikett	frasco con etiqueta	bocal avec étiquette	ラベル付きの瓶	pote com rótulo	罐子（标签）
+jaw drop	Kinnlade runter	boquiabierto	mâchoire décrochée	あんぐり	queixo caído	目瞪口呆
+jeep	Geländewagen	jeep	jeep	ジープ	jipe	吉普车
+joystick	Joystick	joystick	joystick	ジョイスティック	joystick	摇杆
+judging	urteilend	juzgando	jugeant	品定め	julgando	评判
+jump	Sprung	saltar	sauter	ジャンプ	saltar	跳起
+kanban	Kanban	kanban	kanban	カンバン	kanban	看板
+keep going	weitermachen	sigue adelante	continuer	続けて	continue	继续加油
+key	Schlüssel	llave	clé	鍵	chave	钥匙
+key return	Eingabetaste	tecla Intro	touche Entrée	リターンキー	tecla Enter	回车键
+keyboard	Tastatur	teclado	clavier	キーボード	teclado	键盘
+keyhole	Schlüsselloch	ojo de cerradura	trou de serrure	鍵穴	buraco de fechadura	锁孔
+kiss	Kuss	beso	bisou	キス	beijo	亲吻
+kiss face	Kussgesicht	cara besando	visage qui embrasse	キス顔	rosto beijando	亲吻脸
+kitty	Kätzchen	gatito	minou	子猫	gatinho	小猫咪
+kneel	knien	arrodillarse	s'agenouiller	ひざまずく	ajoelhar-se	下跪
+knife	Messer	cuchillo	couteau	ナイフ	faca	刀
+knocked out	k. o.	noqueado	K.O.	ノックアウト	nocauteado	被打晕
+ladder	Leiter	escalera	échelle	はしご	escada	梯子
+ladder simple	Leiter (einfach)	escalera simple	échelle simple	はしご（シンプル）	escada simples	梯子（简易）
+lamp	Lampe	lámpara	lampe	ランプ	luminária	灯
+lamp pendant	Hängelampe	lámpara colgante	suspension	ペンダントライト	luminária pendente	吊灯
+laptop	Laptop	computadora portátil	ordinateur portable	ノートパソコン	notebook	笔记本电脑
+lasso	Lasso	lazo	lasso	投げ縄	laço	套索
+lastfm logo	Last.fm-Logo	logotipo de Last.fm	logo Last.fm	Last.fmロゴ	logotipo do Last.fm	Last.fm 标志
+layout	Layout	disposición	mise en page	レイアウト	layout	布局
+lazy	faul	perezoso	paresseux	怠惰	preguiçoso	懒散
+leaf	Blatt	hoja	feuille	葉	folha	叶子
+lectern	Rednerpult	atril	pupitre	演台	atril	讲台
+lego	LEGO	LEGO	LEGO	レゴ	LEGO	乐高积木
+lego smiley	LEGO-Smiley	carita LEGO	smiley LEGO	レゴのスマイリー	carinha LEGO	乐高笑脸
+legs	Beine	patas	jambes	脚	pernas	腿
+less than	kleiner als	menor que	inférieur à	より小さい	menor que	小于
+less than or equal	kleiner oder gleich	menor o igual que	inférieur ou égal à	以下	menor ou igual a	小于或等于
+lets go	los geht's	vamos	allons-y	行こう	vamos lá	走吧
+letter circle h	Buchstabe H im Kreis	letra H en círculo	lettre H dans un cercle	丸付き文字（H）	letra H em círculo	圆形字母 H
+letter circle p	Buchstabe P im Kreis	letra P en círculo	lettre P dans un cercle	丸付き文字（P）	letra P em círculo	圆形字母 P
+letter circle v	Buchstabe V im Kreis	letra V en círculo	lettre V dans un cercle	丸付き文字（V）	letra V em círculo	圆形字母 V
+lifebuoy	Rettungsring	salvavidas	bouée de sauvetage	浮き輪	boia salva-vidas	救生圈
+lightbulb	Glühbirne	bombilla	ampoule	電球	lâmpada	灯泡
+lightbulb filament	Glühbirne mit Glühfaden	bombilla de filamento	ampoule à filament	電球（フィラメント）	lâmpada de filamento	灯泡（灯丝）
+lighthouse	Leuchtturm	faro	phare	灯台	farol	灯塔
+lightning	Blitz	rayo	éclair	稲妻	raio	闪电
+lightning a	Blitz automatisch	rayo A	éclair automatique	稲妻（A）	raio A	闪电（A）
+lightning slash	Blitz durchgestrichen	rayo tachado	éclair barré	稲妻（斜線）	raio riscado	闪电（斜线）
+line segment	Strecke	segmento de línea	segment de droite	線分	segmento de linha	线段
+line segments	Streckenzug	segmentos de línea	segments de droite	連続線分	segmentos de linha	多段线
+line vertical	Senkrechter Strich	línea vertical	trait vertical	縦線	linha vertical	竖线
+link	Link	enlace	lien	リンク	link	链接
+link break	Link getrennt	enlace roto	lien rompu	リンク（切断）	link quebrado	链接（断开）
+link simple	Link (einfach)	enlace simple	lien simple	リンク（シンプル）	link simples	链接（简易）
+link simple break	Link (einfach) getrennt	enlace simple roto	lien simple rompu	リンク（シンプル・切断）	link simples quebrado	链接（简易，断开）
+link simple horizontal	Link (einfach, horizontal)	enlace simple horizontal	lien simple horizontal	リンク（シンプル・横）	link simples horizontal	链接（简易，水平）
+link simple horizontal break	Link (einfach, horizontal) getrennt	enlace simple horizontal roto	lien simple horizontal rompu	リンク（シンプル・横・切断）	link simples horizontal quebrado	链接（简易，水平，断开）
+linkedin logo	LinkedIn-Logo	logotipo de LinkedIn	logo LinkedIn	LinkedInロゴ	logotipo do LinkedIn	LinkedIn 标志
+linktree logo	Linktree-Logo	logotipo de Linktree	logo Linktree	Linktreeロゴ	logotipo do Linktree	Linktree 标志
+linux logo	Linux-Logo	logotipo de Linux	logo Linux	Linuxロゴ	logotipo do Linux	Linux 标志
+list	Liste	lista	liste	リスト	lista	列表
+list bullets	Aufzählung	lista con viñetas	liste à puces	箇条書き	lista com marcadores	项目符号列表
+list checks	Checkliste	lista de verificación	liste de contrôle	チェックリスト	lista de verificação	勾选清单
+list dashes	Liste mit Strichen	lista con guiones	liste à tirets	ダッシュ付きリスト	lista com traços	短横线列表
+list heart	Liste mit Herz	lista con corazón	liste avec cœur	リスト（ハート）	lista com coração	列表（爱心）
+list magnifying glass	Liste mit Lupe	lista con lupa	liste avec loupe	リスト（虫眼鏡）	lista com lupa	列表（放大镜）
+list numbers	Nummerierte Liste	lista numerada	liste numérotée	番号付きリスト	lista numerada	编号列表
+list plus	Liste mit Plus	lista con más	liste avec plus	リスト（プラス）	lista com mais	列表（加号）
+list star	Liste mit Stern	lista con estrella	liste avec étoile	リスト（星）	lista com estrela	列表（星标）
+lock	Schloss	candado	cadenas	錠前	cadeado	锁
+lock key	Schloss mit Schlüssel	candado con llave	cadenas avec clé	錠前（鍵）	cadeado com chave	锁（钥匙）
+lock key open	Schloss mit Schlüssel geöffnet	candado abierto con llave	cadenas avec clé ouvert	開いた錠前（鍵）	cadeado aberto com chave	打开的锁（钥匙）
+lock laminated	Schloss laminiert	candado laminado	cadenas laminé	錠前（ラミネート）	cadeado laminado	锁（覆膜）
+lock laminated open	Schloss laminiert geöffnet	candado laminado abierto	cadenas laminé ouvert	開いた錠前（ラミネート）	cadeado laminado aberto	打开的锁（覆膜）
+lock open	Schloss geöffnet	candado abierto	cadenas ouvert	開いた錠前	cadeado aberto	打开的锁
+lock simple	Schloss (einfach)	candado simple	cadenas simple	錠前（シンプル）	cadeado simples	锁（简易）
+lock simple open	Schloss (einfach) geöffnet	candado simple abierto	cadenas simple ouvert	開いた錠前（シンプル）	cadeado simples aberto	打开的锁（简易）
+lockers	Schließfächer	casilleros	casiers	ロッカー	armários	储物柜
+log	Baumstamm	tronco	bûche	丸太	tronco	原木
+lonely	einsam	solitario	seul	孤独	solitário	孤独
+loud	laut	ruidoso	bruyant	大声	barulhento	大声
+lovestruck	Hals über Kopf verliebt	flechado	fou amoureux	首ったけ	flechado	为爱痴狂
+magic	Zauber	magia	magie	魔法	magia	魔法
+magic wand	Zauberstab	varita mágica	baguette magique	魔法の杖	varinha mágica	魔杖
+magnet	Magnet	imán	aimant	磁石	ímã	磁铁
+magnet straight	Magnet (gerade)	imán recto	aimant droit	磁石（直線）	ímã reto	磁铁（直形）
+magnifying glass	Lupe	lupa	loupe	虫眼鏡	lupa	放大镜
+magnifying glass minus	Lupe mit Minus	lupa con menos	loupe avec moins	虫眼鏡（縮小）	lupa com menos	放大镜（减号）
+magnifying glass plus	Lupe mit Plus	lupa con más	loupe avec plus	虫眼鏡（拡大）	lupa com mais	放大镜（加号）
+mailbox	Briefkasten	buzón	boîte aux lettres	郵便受け	caixa de correio	邮箱
+make up	versöhnen	hacer las paces	se réconcilier	仲直り	fazer as pazes	和好
+map pin	Standortmarker	marcador de mapa	épingle de carte	地図ピン	marcador de mapa	地图图钉
+map pin area	Standortmarker mit Fläche	marcador de mapa con área	épingle de carte avec zone	地図ピン（エリア）	marcador de mapa com área	地图图钉（区域）
+map pin line	Standortmarker mit Linie	marcador de mapa con línea	épingle de carte avec ligne	地図ピン（線）	marcador de mapa com linha	地图图钉（线条）
+map pin plus	Standortmarker mit Plus	marcador de mapa con más	épingle de carte avec plus	地図ピン（プラス）	marcador de mapa com mais	地图图钉（加号）
+map pin simple	Standortmarker (einfach)	marcador de mapa simple	épingle de carte simple	地図ピン（シンプル）	marcador de mapa simples	地图图钉（简易）
+map pin simple area	Standortmarker (einfach) mit Fläche	marcador de mapa simple con área	épingle de carte simple avec zone	地図ピン（シンプル・エリア）	marcador de mapa simples com área	地图图钉（简易，区域）
+map pin simple line	Standortmarker (einfach) mit Linie	marcador de mapa simple con línea	épingle de carte simple avec ligne	地図ピン（シンプル・線）	marcador de mapa simples com linha	地图图钉（简易，线条）
+map trifold	Faltkarte (dreifach)	mapa plegado	carte en trois volets	三つ折り地図	mapa dobrado	折叠地图
+markdown logo	Markdown-Logo	logotipo de Markdown	logo Markdown	Markdownロゴ	logotipo do Markdown	Markdown 标志
+marker circle	Marker (Kreis)	rotulador en círculo	marqueur (cercle)	マーカー（丸）	caneta marcadora em círculo	马克笔（圆形）
+martini	Martini	martini	martini	マティーニ	martíni	马提尼
+mask happy	Maske fröhlich	máscara feliz	masque joyeux	喜劇の仮面	máscara feliz	笑脸面具
+mask sad	Maske traurig	máscara triste	masque triste	悲劇の仮面	máscara triste	哭脸面具
+mastodon logo	Mastodon-Logo	logotipo de Mastodon	logo Mastodon	Mastodonロゴ	logotipo do Mastodon	Mastodon 标志
+math operations	Rechenoperationen	operaciones matemáticas	opérations mathématiques	四則演算	operações matemáticas	数学运算
+matrix logo	Matrix-Logo	logotipo de Matrix	logo Matrix	Matrixロゴ	logotipo do Matrix	Matrix 标志
+maybe	vielleicht	tal vez	peut-être	たぶん	talvez	也许
+mea culpa	Mea culpa	mea culpa	mea culpa	私の責任	mea culpa	我之过
+medal	Medaille	medalla	médaille	メダル	medalha	奖牌
+medal military	Militärorden	medalla militar	médaille militaire	勲章	medalha militar	军功章
+medium logo	Medium-Logo	logotipo de Medium	logo Medium	Mediumロゴ	logotipo do Medium	Medium 标志
+megaphone	Megafon	megáfono	mégaphone	メガホン	megafone	扩音器
+megaphone simple	Megafon (einfach)	megáfono simple	mégaphone simple	メガホン（シンプル）	megafone simples	扩音器（简易）
+meh	na ja	meh	bof	ぱっとしない	meh	无感
+mellow	gelassen	sereno	décontracté	ほんわか	sereno	悠然
+member of	Element von	pertenece a	appartient à	要素である	pertence a	属于
+memory	Arbeitsspeicher	memoria	mémoire vive	メモリ	memória	内存
+messenger logo	Messenger-Logo	logotipo de Messenger	logo Messenger	Messengerロゴ	logotipo do Messenger	Messenger 标志
+meta logo	Meta-Logo	logotipo de Meta	logo Meta	Metaロゴ	logotipo da Meta	Meta 标志
+metal	Heavy Metal	metal	metal	メタルサイン	metal	金属摇滚
+meteor	Meteor	meteoro	météore	流星	meteoro	陨石
+metronome	Metronom	metrónomo	métronome	メトロノーム	metrônomo	节拍器
+mic drop	Mikrofon fallen lassen	soltar el micrófono	lâcher le micro	マイクドロップ	largar o microfone	扔麦克风
+microphone	Mikrofon	micrófono	microphone	マイク	microfone	麦克风
+microphone slash	Mikrofon durchgestrichen	micrófono tachado	microphone barré	マイク（斜線）	microfone riscado	麦克风（斜线）
+microphone stage	Bühnenmikrofon	micrófono de escenario	microphone de scène	ステージマイク	microfone de palco	舞台麦克风
+microscope	Mikroskop	microscopio	microscope	顕微鏡	microscópio	显微镜
+microsoft excel logo	Microsoft-Excel-Logo	logotipo de Microsoft Excel	logo Microsoft Excel	Microsoft Excelロゴ	logotipo do Microsoft Excel	Microsoft Excel 标志
+microsoft outlook logo	Microsoft-Outlook-Logo	logotipo de Microsoft Outlook	logo Microsoft Outlook	Microsoft Outlookロゴ	logotipo do Microsoft Outlook	Microsoft Outlook 标志
+microsoft powerpoint logo	Microsoft-PowerPoint-Logo	logotipo de Microsoft PowerPoint	logo Microsoft PowerPoint	Microsoft PowerPointロゴ	logotipo do Microsoft PowerPoint	Microsoft PowerPoint 标志
+microsoft teams logo	Microsoft-Teams-Logo	logotipo de Microsoft Teams	logo Microsoft Teams	Microsoft Teamsロゴ	logotipo do Microsoft Teams	Microsoft Teams 标志
+microsoft word logo	Microsoft-Word-Logo	logotipo de Microsoft Word	logo Microsoft Word	Microsoft Wordロゴ	logotipo do Microsoft Word	Microsoft Word 标志
+mind blown	unfassbar	mente explotando	tête qui explose	衝撃で頭が爆発	mente explodindo	脑洞大开
+minus	Minus	menos	moins	マイナス	menos	减号
+minus circle	Minus im Kreis	menos en círculo	moins dans un cercle	マイナス（丸）	menos em círculo	圆形减号
+minus square	Minus im Quadrat	menos en cuadrado	moins dans un carré	マイナス（四角）	menos em quadrado	方形减号
+miss you	vermisse dich	te extraño	tu me manques	会いたい	sinto sua falta	想你
+money	Geld	dinero	argent	お金	dinheiro	钞票
+money wavy	Geld (gewellt)	dinero ondulado	argent ondulé	お金（波形）	dinheiro ondulado	钞票（波浪）
+monitor	Monitor	monitor	écran	モニター	monitor	显示器
+monitor arrow up	Monitor mit Pfeil oben	monitor con flecha arriba	écran avec flèche haut	モニター（上矢印）	monitor com seta para cima	显示器（向上箭头）
+monitor play	Monitor mit Wiedergabe	monitor con reproducir	écran avec lecture	モニター（再生）	monitor com reproduzir	显示器（播放）
+monkey	Affe	mono	singe	サル	macaco	猴子
+moo	muh	muu	meuh	モー	muu	哞
+moon	Mond	luna	lune	月	lua	月亮
+moon stars	Mond mit Sternen	luna con estrellas	lune avec étoiles	月と星	lua com estrelas	月亮与星星
+moped	Moped	ciclomotor	mobylette	原付	ciclomotor	轻便摩托车
+moped front	Moped (Vorderansicht)	ciclomotor de frente	mobylette (vue de face)	原付（正面）	ciclomotor de frente	轻便摩托车（正面）
+morning	Morgen	mañana	matin	朝	manhã	早晨
+mosque	Moschee	mezquita	mosquée	モスク	mesquita	清真寺
+motorcycle	Motorrad	motocicleta	moto	バイク	motocicleta	摩托车
+mountains	Berge	montañas	montagnes	山	montanhas	山脉
+mourn	trauern	duelo	être en deuil	悼む	luto	哀悼
+mouse	Maus	ratón	souris	マウス	mouse	鼠标
+mouse left click	Maus Linksklick	ratón con clic izquierdo	souris clic gauche	マウス（左クリック）	mouse com clique esquerdo	鼠标左键
+mouse middle click	Maus Mittelklick	ratón con clic central	souris clic central	マウス（中クリック）	mouse com clique do meio	鼠标中键
+mouse right click	Maus Rechtsklick	ratón con clic derecho	souris clic droit	マウス（右クリック）	mouse com clique direito	鼠标右键
+mouse scroll	Maus Scrollen	ratón con rueda	souris défilement	マウス（スクロール）	mouse com rolagem	鼠标滚轮
+mouse simple	Maus (einfach)	ratón simple	souris simple	マウス（シンプル）	mouse simples	鼠标（简易）
+move	bewegen	mover	bouger	移動	mover	移动
+music note	Note	nota musical	note de musique	音符	nota musical	音符
+music note simple	Note (einfach)	nota musical simple	note de musique simple	音符（シンプル）	nota musical simples	音符（简易）
+music notes	Noten	notas musicales	notes de musique	音符（複数）	notas musicais	多个音符
+music notes minus	Noten mit Minus	notas musicales con menos	notes de musique avec moins	音符（複数・マイナス）	notas musicais com menos	多个音符（减号）
+music notes plus	Noten mit Plus	notas musicales con más	notes de musique avec plus	音符（複数・プラス）	notas musicais com mais	多个音符（加号）
+music notes simple	Noten (einfach)	notas musicales simples	notes de musique simples	音符（複数・シンプル）	notas musicais simples	多个音符（简易）
+my bad	mein Fehler	mi culpa	ma faute	私のミス	foi mal	怪我
+nap	Nickerchen	siesta	sieste	昼寝	cochilo	小睡
+navigation arrow	Navigationspfeil	flecha de navegación	flèche de navigation	ナビゲーション矢印	seta de navegação	导航箭头
+needle	Nadel	aguja	aiguille	縫い針	agulha	针
+neko	Neko	neko	neko	にゃんこ	neko	猫猫
+nervous laugh	nervöses Lachen	risa nerviosa	rire nerveux	苦笑い	risada nervosa	干笑
+network	Netzwerk	red	réseau	ネットワーク	rede	网络
+network slash	Netzwerk durchgestrichen	red tachada	réseau barré	ネットワーク（斜線）	rede riscada	网络（斜线）
+network x	Netzwerk mit X	red con x	réseau avec x	ネットワーク（×）	rede com x	网络（叉号）
+newspaper	Zeitung	periódico	journal	新聞	jornal	报纸
+newspaper clipping	Zeitungsausschnitt	recorte de periódico	coupure de presse	新聞の切り抜き	recorte de jornal	剪报
+nice to meet you	freut mich	mucho gusto	enchanté	はじめまして	prazer em conhecer	幸会
+night	Nacht	noche	nuit	夜	noite	夜晚
+no	nein	no	non	ノー	não	不
+nod	nicken	asentir	hocher la tête	うなずく	assentir	点头
+noodles	Nudeln	fideos	nouilles	麺をすする	macarrão	面条
+not equals	ungleich	distinto de	différent de	等しくない	diferente de	不等于
+not member of	kein Element von	no pertenece a	n'appartient pas à	要素でない	não pertence a	不属于
+not subset of	keine Teilmenge von	no es subconjunto de	non inclus dans	部分集合でない	não é subconjunto de	非子集
+not superset of	keine Obermenge von	no es superconjunto de	ne contient pas	上位集合でない	não é superconjunto de	非超集
+notches	Kerben	muescas	encoches	刻み目	entalhes	斜纹拖柄
+note	Notiz	nota	note	メモ	nota	便笺
+note blank	Leere Notiz	nota en blanco	note vide	メモ（空白）	nota em branco	空白便笺
+note pencil	Notiz mit Stift	nota con lápiz	note avec crayon	メモ（鉛筆）	nota com lápis	便笺（铅笔）
+notebook	Notizbuch	cuaderno	carnet	ノート	caderno	笔记本
+notepad	Notizblock	bloc de notas	bloc-notes	メモ帳	bloco de notas	记事本
+notes	Notizen	notas	notes	メモを取る	notas	笔记
+notification	Benachrichtigung	notificación	notification	通知	notificação	通知
+notion logo	Notion-Logo	logotipo de Notion	logo Notion	Notionロゴ	logotipo do Notion	Notion 标志
+nuclear plant	Kernkraftwerk	central nuclear	centrale nucléaire	原子力発電所	usina nuclear	核电站
+number circle eight	Zahl Acht im Kreis	número ocho en círculo	chiffre huit dans un cercle	丸数字（8）	número oito em círculo	圆形数字 8
+number circle five	Zahl Fünf im Kreis	número cinco en círculo	chiffre cinq dans un cercle	丸数字（5）	número cinco em círculo	圆形数字 5
+number circle four	Zahl Vier im Kreis	número cuatro en círculo	chiffre quatre dans un cercle	丸数字（4）	número quatro em círculo	圆形数字 4
+number circle nine	Zahl Neun im Kreis	número nueve en círculo	chiffre neuf dans un cercle	丸数字（9）	número nove em círculo	圆形数字 9
+number circle one	Zahl Eins im Kreis	número uno en círculo	chiffre un dans un cercle	丸数字（1）	número um em círculo	圆形数字 1
+number circle seven	Zahl Sieben im Kreis	número siete en círculo	chiffre sept dans un cercle	丸数字（7）	número sete em círculo	圆形数字 7
+number circle six	Zahl Sechs im Kreis	número seis en círculo	chiffre six dans un cercle	丸数字（6）	número seis em círculo	圆形数字 6
+number circle three	Zahl Drei im Kreis	número tres en círculo	chiffre trois dans un cercle	丸数字（3）	número três em círculo	圆形数字 3
+number circle two	Zahl Zwei im Kreis	número dos en círculo	chiffre deux dans un cercle	丸数字（2）	número dois em círculo	圆形数字 2
+number circle zero	Zahl Null im Kreis	número cero en círculo	chiffre zéro dans un cercle	丸数字（0）	número zero em círculo	圆形数字 0
+number eight	Zahl Acht	número ocho	chiffre huit	数字（8）	número oito	数字 8
+number five	Zahl Fünf	número cinco	chiffre cinq	数字（5）	número cinco	数字 5
+number four	Zahl Vier	número cuatro	chiffre quatre	数字（4）	número quatro	数字 4
+number nine	Zahl Neun	número nueve	chiffre neuf	数字（9）	número nove	数字 9
+number one	Zahl Eins	número uno	chiffre un	数字（1）	número um	数字 1
+number seven	Zahl Sieben	número siete	chiffre sept	数字（7）	número sete	数字 7
+number six	Zahl Sechs	número seis	chiffre six	数字（6）	número seis	数字 6
+number square eight	Zahl Acht im Quadrat	número ocho en cuadrado	chiffre huit dans un carré	四角数字（8）	número oito em quadrado	方形数字 8
+number square five	Zahl Fünf im Quadrat	número cinco en cuadrado	chiffre cinq dans un carré	四角数字（5）	número cinco em quadrado	方形数字 5
+number square four	Zahl Vier im Quadrat	número cuatro en cuadrado	chiffre quatre dans un carré	四角数字（4）	número quatro em quadrado	方形数字 4
+number square nine	Zahl Neun im Quadrat	número nueve en cuadrado	chiffre neuf dans un carré	四角数字（9）	número nove em quadrado	方形数字 9
+number square one	Zahl Eins im Quadrat	número uno en cuadrado	chiffre un dans un carré	四角数字（1）	número um em quadrado	方形数字 1
+number square seven	Zahl Sieben im Quadrat	número siete en cuadrado	chiffre sept dans un carré	四角数字（7）	número sete em quadrado	方形数字 7
+number square six	Zahl Sechs im Quadrat	número seis en cuadrado	chiffre six dans un carré	四角数字（6）	número seis em quadrado	方形数字 6
+number square three	Zahl Drei im Quadrat	número tres en cuadrado	chiffre trois dans un carré	四角数字（3）	número três em quadrado	方形数字 3
+number square two	Zahl Zwei im Quadrat	número dos en cuadrado	chiffre deux dans un carré	四角数字（2）	número dois em quadrado	方形数字 2
+number square zero	Zahl Null im Quadrat	número cero en cuadrado	chiffre zéro dans un carré	四角数字（0）	número zero em quadrado	方形数字 0
+number three	Zahl Drei	número tres	chiffre trois	数字（3）	número três	数字 3
+number two	Zahl Zwei	número dos	chiffre deux	数字（2）	número dois	数字 2
+number zero	Zahl Null	número cero	chiffre zéro	数字（0）	número zero	数字 0
+numpad	Nummernblock	teclado numérico	pavé numérique	テンキー	teclado numérico	数字键盘
+nut	Mutter	tuerca	écrou	ナット	porca	螺母
+ny times logo	New-York-Times-Logo	logotipo de The New York Times	logo New York Times	ニューヨーク・タイムズロゴ	logotipo do New York Times	纽约时报标志
+octagon	Achteck	octágono	octogone	八角形	octógono	八边形
+offer	anbieten	ofrecer	offrir	差し出す	oferecer	献上
+office chair	Bürostuhl	silla de oficina	chaise de bureau	オフィスチェア	cadeira de escritório	办公椅
+oh	oh	oh	oh	おや	oh	哦
+oh no	oh nein	oh no	oh non	あちゃー	ai não	糟了
+oh well	naja, was soll's	en fin	tant pis	しかたない	fazer o quê	算了
+ok	ok	ok	ok	OK	ok	好的
+okay	okay	okey	okay	いいよ	beleza	行吧
+onigiri	Onigiri	onigiri	onigiri	おにぎり	onigiri	饭团
+oops	ups	ups	oups	おっと	ops	哎呀
+open ai logo	OpenAI-Logo	logotipo de OpenAI	logo OpenAI	OpenAIロゴ	logotipo da OpenAI	OpenAI 标志
+open mouth	offener Mund	boca abierta	bouche ouverte	口を開ける	boca aberta	张嘴
+option	Optionstaste	tecla Opción	touche Option	オプションキー	tecla Option	Option 键
+orange	Orange	naranja	orange	オレンジ	laranja	橙子
+orange slice	Orangenscheibe	rodaja de naranja	tranche d'orange	オレンジスライス	fatia de laranja	橙子片
+ouch	aua	ay	aïe	痛っ	ai	好痛
+oven	Ofen	horno	four	オーブン	forno	烤箱
+owl	Eule	búho	hibou	フクロウ	coruja	猫头鹰
+package	Paket	paquete	colis	パッケージ	pacote	包裹
+pain	Schmerz	dolor	douleur	痛み	dor	痛苦
+paint brush	Pinsel	pincel	pinceau	絵筆	pincel	画笔
+paint brush broad	Pinsel (breit)	pincel ancho	pinceau large	平筆	pincel largo	宽画笔
+paint brush household	Malerpinsel	brocha	pinceau de peintre	刷毛	brocha	油漆刷
+paint bucket	Farbeimer	cubo de pintura	seau de peinture	塗りつぶし	balde de tinta	油漆桶
+paint roller	Farbroller	rodillo de pintura	rouleau de peinture	ペイントローラー	rolo de pintura	滚筒刷
+pale	blass	pálido	pâle	青ざめる	pálido	脸色苍白
+palette	Farbpalette	paleta de colores	palette de couleurs	パレット	paleta de cores	调色板
+panorama	Panorama	panorámica	panorama	パノラマ	panorama	全景
+pants	Hose	pantalones	pantalon	ズボン	calça	裤子
+paper plane	Papierflieger	avión de papel	avion en papier	紙飛行機	aviãozinho de papel	纸飞机
+paper plane right	Papierflieger rechts	avión de papel a la derecha	avion en papier vers la droite	紙飛行機（右）	aviãozinho de papel para a direita	纸飞机（向右）
+paper plane tilt	Papierflieger (geneigt)	avión de papel inclinado	avion en papier incliné	紙飛行機（傾き）	aviãozinho de papel inclinado	纸飞机（倾斜）
+paperclip	Büroklammer	clip	trombone	クリップ	clipe	回形针
+paperclip horizontal	Büroklammer (horizontal)	clip horizontal	trombone horizontal	クリップ（横）	clipe horizontal	回形针（水平）
+parachute	Fallschirm	paracaídas	parachute	パラシュート	paraquedas	降落伞
+paragraph	Absatz	párrafo	paragraphe	段落記号	parágrafo	段落符
+parallelogram	Parallelogramm	paralelogramo	parallélogramme	平行四辺形	paralelogramo	平行四边形
+park	Park	parque	parc	公園	parque	公园
+party	Party	fiesta	fête	パーティー	festa	派对
+password	Passwort	contraseña	mot de passe	パスワード	senha	密码
+path	Pfad	ruta	chemin	経路	caminho	路径
+patreon logo	Patreon-Logo	logotipo de Patreon	logo Patreon	Patreonロゴ	logotipo do Patreon	Patreon 标志
+pause	Pause	pausa	pause	一時停止	pausar	暂停
+pause circle	Pause im Kreis	pausa en círculo	pause dans un cercle	一時停止（丸）	pausar em círculo	暂停（圆形）
+paw print	Pfotenabdruck	huella de pata	empreinte de patte	足跡（肉球）	pegada de pata	爪印
+paws	Pfoten	patitas	pattes	肉球	patinhas	小爪子
+paypal logo	PayPal-Logo	logotipo de PayPal	logo PayPal	PayPalロゴ	logotipo do PayPal	PayPal 标志
+peace	Frieden	paz	paix	平和	paz	和平
+peaceful	friedlich	pacífico	paisible	平穏	pacífico	平和
+peek	spähen	asomarse	jeter un œil	のぞき見	espiar	偷看
+pen	Stift	bolígrafo	stylo	ペン	caneta	钢笔
+pen nib	Federspitze	plumín	plume de stylo	ペン先	bico de caneta	笔尖
+pen nib straight	Federspitze (gerade)	plumín recto	plume de stylo droite	ペン先（直線）	bico de caneta reto	笔尖（直形）
+pencil	Bleistift	lápiz	crayon	鉛筆	lápis	铅笔
+pencil circle	Bleistift im Kreis	lápiz en círculo	crayon dans un cercle	鉛筆（丸）	lápis em círculo	铅笔（圆形）
+pencil line	Bleistift mit Linie	lápiz con línea	crayon avec trait	鉛筆（線）	lápis com linha	铅笔（线条）
+pencil ruler	Bleistift und Lineal	lápiz y regla	crayon et règle	鉛筆と定規	lápis e régua	铅笔与尺子
+pencil simple	Bleistift (einfach)	lápiz simple	crayon simple	鉛筆（シンプル）	lápis simples	铅笔（简易）
+pencil simple line	Bleistift (einfach) mit Linie	lápiz simple con línea	crayon simple avec trait	鉛筆（シンプル・線）	lápis simples com linha	铅笔（简易，线条）
+pencil simple slash	Bleistift (einfach) durchgestrichen	lápiz simple tachado	crayon simple barré	鉛筆（シンプル・斜線）	lápis simples riscado	铅笔（简易，斜线）
+pencil slash	Bleistift durchgestrichen	lápiz tachado	crayon barré	鉛筆（斜線）	lápis riscado	铅笔（斜线）
+penguin	Pinguin	pingüino	manchot	ペンギン	pinguim	企鹅
+pensive	nachdenklich	pensativo	pensif	物思い	pensativo	若有所思
+pentagon	Fünfeck	pentágono	pentagone	五角形	pentágono	五边形
+pentagram	Pentagramm	pentagrama	pentagramme	五芒星	pentagrama	五芒星
+pepper	Paprika	chile	piment	唐辛子	pimenta	辣椒
+percent	Prozent	porcentaje	pourcentage	パーセント	porcentagem	百分号
+person	Person	persona	personne	人物	pessoa	人
+person arms spread	Person mit ausgebreiteten Armen	persona con brazos abiertos	personne bras écartés	人物（両腕を広げる）	pessoa de braços abertos	张开双臂的人
+person simple	Person (einfach)	persona simple	personne simple	人物（シンプル）	pessoa simples	人（简易）
+person simple bike	Person (einfach) auf dem Fahrrad	persona simple en bicicleta	personne simple à vélo	自転車に乗る人物（シンプル）	pessoa simples de bicicleta	骑车的人（简易）
+person simple circle	Person (einfach) im Kreis	persona simple en círculo	personne simple dans un cercle	人物（シンプル・丸）	pessoa simples em círculo	圆圈中的人（简易）
+person simple hike	Person (einfach) beim Wandern	persona simple de excursión	personne simple en randonnée	ハイキングする人物（シンプル）	pessoa simples fazendo trilha	徒步的人（简易）
+person simple run	Person (einfach) beim Laufen	persona simple corriendo	personne simple qui court	走る人物（シンプル）	pessoa simples correndo	跑步的人（简易）
+person simple ski	Person (einfach) beim Skifahren	persona simple esquiando	personne simple qui skie	スキーをする人物（シンプル）	pessoa simples esquiando	滑雪的人（简易）
+person simple snowboard	Person (einfach) beim Snowboarden	persona simple con snowboard	personne simple en snowboard	スノーボードをする人物（シンプル）	pessoa simples com snowboard	单板滑雪的人（简易）
+person simple swim	Person (einfach) beim Schwimmen	persona simple nadando	personne simple qui nage	泳ぐ人物（シンプル）	pessoa simples nadando	游泳的人（简易）
+person simple tai chi	Person (einfach) beim Tai-Chi	persona simple practicando tai chi	personne simple pratiquant le tai-chi	太極拳をする人物（シンプル）	pessoa simples praticando tai chi	打太极的人（简易）
+person simple throw	Person (einfach) beim Werfen	persona simple lanzando	personne simple qui lance	投げる人物（シンプル）	pessoa simples arremessando	投掷的人（简易）
+person simple walk	Person (einfach) beim Gehen	persona simple caminando	personne simple qui marche	歩く人物（シンプル）	pessoa simples caminhando	步行的人（简易）
+perspective	Perspektive	perspectiva	perspective	遠近変形	perspectiva	透视
+pet	Haustier	mascota	animal de compagnie	ペット	bicho de estimação	宠物
+phone	Telefon	teléfono	téléphone	電話	telefone	电话
+phone call	Telefon Anruf	llamada telefónica	téléphone appel	通話	chamada telefônica	通话
+phone disconnect	Telefon auflegen	teléfono colgando	téléphone raccrocher	通話終了	telefone desligando	挂断电话
+phone incoming	Telefon eingehender Anruf	llamada entrante	téléphone appel entrant	着信	chamada recebida	来电
+phone list	Telefonliste	teléfono con lista	téléphone liste	電話（リスト）	telefone com lista	通话列表
+phone outgoing	Telefon ausgehender Anruf	llamada saliente	téléphone appel sortant	発信	chamada realizada	去电
+phone pause	Telefon Warteschleife	teléfono en pausa	téléphone mise en attente	電話（保留）	telefone em pausa	通话保持
+phone plus	Telefon mit Plus	teléfono con más	téléphone avec plus	電話（プラス）	telefone com mais	电话（加号）
+phone slash	Telefon durchgestrichen	teléfono tachado	téléphone barré	電話（斜線）	telefone riscado	电话（斜线）
+phone transfer	Telefon Weiterleitung	transferencia de llamada	téléphone transfert d'appel	電話（転送）	transferência de chamada	电话转接
+phone x	Telefon mit X	teléfono con x	téléphone avec x	電話（×）	telefone com x	电话（叉号）
+phosphor logo	Phosphor-Logo	logotipo de Phosphor	logo Phosphor	Phosphorロゴ	logotipo do Phosphor	Phosphor 标志
+pi	Pi	pi	pi	円周率	pi	圆周率
+piano keys	Klaviertasten	teclas de piano	touches de piano	鍵盤	teclas de piano	钢琴键
+picnic table	Picknicktisch	mesa de picnic	table de pique-nique	ピクニックテーブル	mesa de piquenique	野餐桌
+picture in picture	Bild-im-Bild	imagen en imagen	image dans l'image	ピクチャーインピクチャー	imagem em imagem	画中画
+pig	Schwein	cerdo	cochon	ブタ	porco	猪
+piggy bank	Sparschwein	alcancía	tirelire	貯金箱	cofrinho	存钱罐
+pill	Pille	pastilla	pilule	錠剤	pílula	药丸
+ping pong	Tischtennis	ping pong	ping-pong	卓球	pingue-pongue	乒乓球
+pint glass	Pintglas	vaso de pinta	verre à pinte	パイントグラス	copo de chope	品脱杯
+pinterest logo	Pinterest-Logo	logotipo de Pinterest	logo Pinterest	Pinterestロゴ	logotipo do Pinterest	Pinterest 标志
+pinwheel	Windrad	molinillo de viento	moulinet	風車	cata-vento de brinquedo	玩具风车
+pipe	Rohr	tubería	tuyau	パイプ	cano	管道
+pipe wrench	Rohrzange	llave de tubo	clé à tuyau	パイプレンチ	chave de cano	管钳
+pix logo	Pix-Logo	logotipo de Pix	logo Pix	Pixロゴ	logotipo do Pix	Pix 标志
+pizza	Pizza	pizza	pizza	ピザ	pizza	披萨
+placeholder	Platzhalter	marcador de posición	espace réservé	プレースホルダー	espaço reservado	占位符
+planet	Planet	planeta	planète	惑星	planeta	行星
+plant	Pflanze	planta	plante	新芽	planta	植物
+play	Wiedergabe	reproducir	lecture	再生	reproduzir	播放
+play circle	Wiedergabe im Kreis	reproducir en círculo	lecture dans un cercle	再生（丸）	reproduzir em círculo	播放（圆形）
+play pause	Wiedergabe und Pause	reproducir y pausa	lecture et pause	再生と一時停止	reproduzir e pausar	播放暂停
+playful	verspielt	juguetón	joueur	茶目っ気	brincalhão	顽皮
+playlist	Wiedergabeliste	lista de reproducción	liste de lecture	プレイリスト	playlist	播放列表
+pleased	erfreut	satisfecho	satisfait	ご機嫌	agradado	满意
+plotting	Intrigen schmieden	tramando	comploter	企む	tramando	密谋
+plug	Stecker	enchufe	prise	プラグ	tomada	插头
+plug charging	Stecker lädt	enchufe cargando	prise en charge	プラグ（充電中）	tomada carregando	插头（充电）
+plugs	Mehrere Stecker	enchufes	plusieurs prises	プラグ（複数）	tomadas	多个插头
+plugs connected	Mehrere Stecker verbunden	enchufes conectados	plusieurs prises connectées	プラグ（複数・接続済み）	tomadas conectadas	插头（已连接）
+plus	Plus	más	plus	プラス	mais	加号
+plus circle	Plus im Kreis	más en círculo	plus dans un cercle	プラス（丸）	mais em círculo	圆形加号
+plus minus	Plus-Minus	más o menos	plus ou moins	プラスマイナス	mais ou menos	正负号
+plus square	Plus im Quadrat	más en cuadrado	plus dans un carré	プラス（四角）	mais em quadrado	方形加号
+point	zeigen	señalar	pointer	指す	apontar	指向
+poker chip	Pokerchip	ficha de póker	jeton de poker	ポーカーチップ	ficha de pôquer	扑克筹码
+poker face	Pokerface	cara de póker	visage impassible	ポーカーフェイス	cara de pôquer	扑克脸
+police car	Polizeiauto	patrulla	voiture de police	パトカー	viatura de polícia	警车
+polygon	Polygon	polígono	polygone	多角形	polígono	多边形
+pond	Teich	estanque	étang	池	lagoa	池塘
+pondering	grübelnd	reflexionando	songeur	思案	ponderando	沉思
+popcorn	Popcorn	palomitas	pop-corn	ポップコーン	pipoca	爆米花
+popsicle	Eis am Stiel	paleta helada	bâtonnet glacé	アイスキャンディー	picolé	冰棍
+pose	Pose	posar	pose	ポーズ	posar	摆姿势
+potted plant	Topfpflanze	planta en maceta	plante en pot	鉢植え	planta em vaso	盆栽
+pout	schmollen	puchero	faire la moue	ふくれっ面	beicinho	噘嘴
+power	Ein-Aus-Schalter	encendido	bouton d'alimentation	電源	ligar	电源
+pray	beten	rezar	prier	祈る	rezar	祈求
+prescription	Rezept	receta médica	ordonnance	処方箋	receita médica	处方
+presentation	Präsentation	presentación	présentation	プレゼンテーション	apresentação	演示板
+presentation chart	Präsentation mit Diagramm	presentación con gráfico	présentation avec graphique	プレゼンテーション（グラフ）	apresentação com gráfico	演示板（图表）
+printer	Drucker	impresora	imprimante	プリンター	impressora	打印机
+prohibit	Verbot	prohibido	interdit	禁止	proibido	禁止
+prohibit inset	Verbot (innen)	prohibido interior	interdit (intérieur)	禁止（内側）	proibido interno	禁止（内嵌）
+projector screen	Projektionsleinwand	pantalla de proyección	écran de projection	投影スクリーン	tela de projeção	投影幕布
+projector screen chart	Projektionsleinwand mit Diagramm	pantalla de proyección con gráfico	écran de projection avec graphique	投影スクリーン（グラフ）	tela de projeção com gráfico	投影幕布（图表）
+promise	Versprechen	promesa	promesse	約束	promessa	承诺
+proud	stolz	orgulloso	fier	誇らしい	orgulhoso	骄傲
+puffed cheeks	aufgeblasene Wangen	mejillas hinchadas	joues gonflées	頬を膨らませる	bochechas infladas	鼓腮
+pulse	Puls	pulso	pouls	脈拍	pulso	脉搏
+punch	Faustschlag	puñetazo	coup de poing	パンチ	soco	出拳
+puppy	Welpe	cachorro	chiot	子犬	cachorrinho	小狗
+push pin	Stecknadel	chincheta	punaise	画びょう	alfinete	图钉
+push pin simple	Stecknadel (einfach)	chincheta simple	punaise simple	画びょう（シンプル）	alfinete simples	图钉（简易）
+push pin simple slash	Stecknadel (einfach) durchgestrichen	chincheta simple tachada	punaise simple barrée	画びょう（シンプル・斜線）	alfinete simples riscado	图钉（简易，斜线）
+push pin slash	Stecknadel durchgestrichen	chincheta tachada	punaise barrée	画びょう（斜線）	alfinete riscado	图钉（斜线）
+put back	zurücklegen	devolver	remettre	元に戻す	colocar de volta	放回
+put on	anziehen	ponerse	mettre	身につける	vestir	穿上
+puzzle piece	Puzzleteil	pieza de rompecabezas	pièce de puzzle	パズルのピース	peça de quebra-cabeça	拼图块
+puzzled	ratlos	perplejo	perplexe	困り顔	perplexo	疑惑
+qr code	QR-Code	código QR	code QR	QRコード	QR code	二维码
+question	Frage	pregunta	question	疑問	pergunta	疑问
+question mark	Fragezeichen	signo de interrogación	point d'interrogation	疑問符	ponto de interrogação	问号
+queue	Warteschlange	cola	file d'attente	キュー	fila	队列
+quick	schnell	rápido	rapide	素早く	rápido	快速
+quiet	still	callado	silencieux	静か	quieto	安静
+quotes	Anführungszeichen	comillas	guillemets	引用符	aspas	引号
+rabbit	Kaninchen	conejo	lapin	ウサギ	coelho	野兔
+racquet	Schläger	raqueta	raquette	ラケット	raquete	球拍
+radical	Wurzelzeichen	raíz cuadrada	racine carrée	平方根	raiz quadrada	根号
+radio	Radio	radio	radio	ラジオ	rádio	收音机
+radio button	Optionsfeld	botón de opción	bouton radio	ラジオボタン	botão de opção	单选按钮
+radioactive	radioaktiv	radiactivo	radioactif	放射性	radioativo	放射性
+rain	Regen	lluvia	pluie	雨	chuva	下雨
+rainbow	Regenbogen	arcoíris	arc-en-ciel	虹	arco-íris	彩虹
+rainbow cloud	Regenbogen mit Wolke	arcoíris con nube	arc-en-ciel avec nuage	虹と雲	arco-íris com nuvem	彩虹云
+ranking	Rangliste	clasificación	classement	ランキング	classificação	排名
+rant	wettern	despotricar	pester	愚痴	desabafar	抱怨
+rat	Ratte	rata	rat	ネズミ	rato	老鼠
+reach out	ausstrecken	tender la mano	tendre la main	手を伸ばす	estender a mão	伸手
+read cv logo	Read.cv-Logo	logotipo de Read.cv	logo Read.cv	Read.cvロゴ	logotipo do Read.cv	Read.cv 标志
+ready	bereit	listo	prêt	準備万端	pronto	准备好
+receipt	Quittung	recibo	reçu	レシート	recibo	收据
+receipt x	Quittung mit X	recibo con x	reçu avec x	レシート（×）	recibo com x	收据（叉号）
+record	Aufnahme	grabar	enregistrer	録音	gravar	录制
+rectangle	Rechteck	rectángulo	rectangle	長方形	retângulo	矩形
+rectangle dashed	Rechteck gestrichelt	rectángulo discontinuo	rectangle en pointillés	長方形（破線）	retângulo tracejado	矩形（虚线）
+recycle	Recycling	reciclar	recyclage	リサイクル	reciclar	回收
+reddit logo	Reddit-Logo	logotipo de Reddit	logo Reddit	Redditロゴ	logotipo do Reddit	Reddit 标志
+refuse	ablehnen	rechazar	refuser	拒否	recusar	拒绝
+regret	bereuen	arrepentimiento	regretter	後悔	arrependimento	后悔
+relaxed	entspannt	relajado	détendu	リラックス	relaxado	悠闲
+relieved	erleichtert	aliviado	soulagé	ほっとする	aliviado	松了口气
+repeat	Wiederholen	repetir	répéter	繰り返し	repetir	重复
+repeat once	Einmal wiederholen	repetir una vez	répéter une fois	繰り返し（1回）	repetir uma vez	单曲重复
+replit logo	Replit-Logo	logotipo de Replit	logo Replit	Replitロゴ	logotipo do Replit	Replit 标志
+resize	Größe ändern	redimensionar	redimensionner	サイズ変更	redimensionar	调整大小
+respect	Respekt	respeto	respect	敬意	respeito	敬意
+restore	wiederherstellen	restaurar	restaurer	復元	restaurar	恢复
+rewind	Zurückspulen	rebobinar	retour rapide	巻き戻し	retroceder	倒带
+rewind circle	Zurückspulen im Kreis	rebobinar en círculo	retour rapide dans un cercle	巻き戻し（丸）	retroceder em círculo	倒带（圆形）
+rice ball	Reisball	bola de arroz	boule de riz	おむすび	bolinho de arroz	米饭团
+road horizon	Straße zum Horizont	carretera al horizonte	route vers l'horizon	地平線へ続く道	estrada ao horizonte	地平线公路
+robot	Roboter	robot	robot	ロボット	robô	机器人
+rock	rocken	rock	rock	ロック	rock	摇滚
+rocket	Rakete	cohete	fusée	ロケット	foguete	火箭
+rocket launch	Raketenstart	lanzamiento de cohete	lancement de fusée	ロケット（発射）	lançamento de foguete	火箭发射
+romance	Romantik	romance	romance	ロマンス	romance	浪漫
+round eyes	runde Augen	ojos redondos	yeux ronds	まん丸の目	olhos redondos	圆眼睛
+rows	Zeilen	filas	lignes	行	linhas	行
+rows plus bottom	Zeilen mit Plus unten	filas con más abajo	lignes avec plus en bas	行（下に追加）	linhas com mais embaixo	行（底部加号）
+rows plus top	Zeilen mit Plus oben	filas con más arriba	lignes avec plus en haut	行（上に追加）	linhas com mais em cima	行（顶部加号）
+rss	RSS	RSS	RSS	RSS	RSS	RSS
+rss simple	RSS (einfach)	RSS simple	RSS simple	RSS（シンプル）	RSS simples	RSS（简易）
+rude	unhöflich	grosero	impoli	無礼	grosseiro	无礼
+rug	Teppich	alfombra	tapis	ラグ	tapete	地毯
+ruler	Lineal	regla	règle	定規	régua	尺子
+run	rennen	correr	courir	走る	correr	跑
+run away	weglaufen	huir	s'enfuir	逃げ出す	fugir correndo	跑开
+rush	hetzen	apresurarse	se précipiter	突進	ter pressa	冲
+sailboat	Segelboot	velero	voilier	ヨット	veleiro	帆船
+salute	salutieren	saludo militar	salut militaire	敬礼	continência	敬礼
+scales	Waage	balanza	balance	天秤	balança	天平
+scan	Scannen	escanear	scanner	スキャン	escanear	扫描
+scan smiley	Scan mit Smiley	escanear carita	scan avec smiley	スキャン（顔）	escanear carinha	人脸扫描
+scared	ängstlich	asustado	effrayé	怖がる	assustado	害怕
+scissors	Schere	tijeras	ciseaux	はさみ	tesoura	剪刀
+scooter	Roller	scooter	scooter	キックスクーター	patinete	踏板车
+scratch head	Kopf kratzen	rascarse la cabeza	se gratter la tête	頭をかく	coçar a cabeça	挠头
+scream	schreien	grito	crier	悲鳴	grito	尖叫
+screencast	Bildschirmübertragung	transmitir pantalla	diffusion d'écran	画面キャスト	transmitir tela	投屏
+screwdriver	Schraubendreher	destornillador	tournevis	ドライバー	chave de fenda	螺丝刀
+scribble	Gekritzel	garabato	gribouillis	落書き	rabisco	涂鸦
+scribble loop	Gekritzel mit Schleife	garabato con bucle	gribouillis avec boucle	落書き（ループ）	rabisco com laço	涂鸦（环形）
+scroll	Schriftrolle	pergamino	parchemin	巻物	pergaminho	卷轴
+sea	Meer	mar	mer	海	mar	大海
+seal	Siegel	sello	sceau	シール	selo	印章
+seal check	Siegel mit Häkchen	sello con marca de verificación	sceau avec coche	シール（チェック）	selo com marca de seleção	印章（勾选）
+seal percent	Siegel mit Prozent	sello con porcentaje	sceau avec pourcentage	シール（パーセント）	selo com porcentagem	印章（百分号）
+seal question	Siegel mit Fragezeichen	sello con interrogación	sceau avec point d'interrogation	シール（疑問符）	selo com interrogação	印章（问号）
+seal warning	Siegel mit Warnung	sello con advertencia	sceau avec avertissement	シール（警告）	selo com alerta	印章（警告）
+sealed lips	versiegelte Lippen	labios sellados	lèvres scellées	口を閉ざす	lábios selados	闭嘴
+seat	Sitz	asiento	siège	座席	assento	座位
+seatbelt	Sicherheitsgurt	cinturón de seguridad	ceinture de sécurité	シートベルト	cinto de segurança	安全带
+secret	Geheimnis	secreto	secret	秘密	segredo	秘密
+security camera	Überwachungskamera	cámara de seguridad	caméra de surveillance	防犯カメラ	câmera de segurança	监控摄像头
+see you	bis dann	nos vemos	à bientôt	またね	até mais	回头见
+seething	innerlich brodelnd	furibundo	bouillonnant de rage	煮えたぎる	ardendo de raiva	怒火中烧
+selection	Auswahl	selección	sélection	選択範囲	seleção	选区
+selection all	Alles auswählen	seleccionar todo	tout sélectionner	全選択	selecionar tudo	全选
+selection background	Hintergrundauswahl	selección de fondo	sélection de l'arrière-plan	背景を選択	seleção de fundo	选区（背景）
+selection foreground	Vordergrundauswahl	selección de primer plano	sélection de l'avant-plan	前景を選択	seleção de primeiro plano	选区（前景）
+selection inverse	Auswahl umkehren	invertir selección	inverser la sélection	選択範囲の反転	inverter seleção	反选
+selection plus	Auswahl mit Plus	selección con más	sélection avec plus	選択範囲（追加）	seleção com mais	选区（加号）
+selection slash	Auswahl durchgestrichen	selección tachada	sélection barrée	選択解除	seleção riscada	选区（斜线）
+shake fist	Faust schütteln	agitar el puño	secouer le poing	こぶしを振り上げる	sacudir o punho	挥拳
+shake head	Kopf schütteln	negar con la cabeza	secouer la tête	首を振る	balançar a cabeça	摇头
+shapes	Formen	formas	formes	図形	formas	形状
+share	Teilen	compartir	partager	共有	compartilhar	分享
+share fat	Teilen (breit)	compartir grueso	partager (épais)	共有（太）	compartilhar grosso	分享（粗箭头）
+share network	Teilen (Netzwerk)	compartir en red	partager (réseau)	共有（ネットワーク）	compartilhar em rede	网络分享
+sheep	Schaf	oveja	mouton	ヒツジ	ovelha	绵羊
+sheepish	kleinlaut	cohibido	penaud	気恥ずかしい	encabulado	局促
+shell	Muschel	concha	coquillage	貝殻	concha	贝壳
+shield	Schild	escudo	bouclier	盾	escudo	盾牌
+shield check	Schild mit Häkchen	escudo con marca de verificación	bouclier avec coche	盾（チェック）	escudo com marca de seleção	盾牌（勾选）
+shield checkered	Schild kariert	escudo a cuadros	bouclier à damier	盾（市松）	escudo quadriculado	盾牌（方格）
+shield chevron	Schild mit Chevron	escudo con cheurón	bouclier avec chevron	盾（シェブロン）	escudo com chevron	盾牌（V 形）
+shield plus	Schild mit Plus	escudo con más	bouclier avec plus	盾（プラス）	escudo com mais	盾牌（加号）
+shield slash	Schild durchgestrichen	escudo tachado	bouclier barré	盾（斜線）	escudo riscado	盾牌（斜线）
+shield star	Schild mit Stern	escudo con estrella	bouclier avec étoile	盾（星）	escudo com estrela	盾牌（星标）
+shield warning	Schild mit Warnung	escudo con advertencia	bouclier avec avertissement	盾（警告）	escudo com alerta	盾牌（警告）
+shipping container	Frachtcontainer	contenedor de carga	conteneur	輸送コンテナ	contêiner de carga	集装箱
+shirt folded	Gefaltetes Hemd	camisa doblada	chemise pliée	畳んだシャツ	camisa dobrada	叠好的衬衫
+shooting star	Sternschnuppe	estrella fugaz	étoile filante	流れ星	estrela cadente	流星
+shopping bag	Einkaufstasche	bolsa de compras	sac de courses	買い物袋	sacola de compras	购物袋
+shopping bag open	Einkaufstasche offen	bolsa de compras abierta	sac de courses ouvert	開いた買い物袋	sacola de compras aberta	打开的购物袋
+shopping cart	Einkaufswagen	carrito de compras	chariot	ショッピングカート	carrinho de compras	购物车
+shopping cart simple	Einkaufswagen (einfach)	carrito de compras simple	chariot simple	ショッピングカート（シンプル）	carrinho de compras simples	购物车（简易）
+shout	rufen	gritar	s'écrier	叫ぶ	gritar	大喊
+shovel	Schaufel	pala	pelle	シャベル	pá	铲子
+shower	Dusche	ducha	douche	シャワー	chuveiro	淋浴
+shrimp	Garnele	camarón	crevette	エビ	camarão	虾
+shuffle	Zufallswiedergabe	mezclar	lecture aléatoire	シャッフル	embaralhar	随机播放
+shuffle angular	Zufallswiedergabe (eckig)	mezclar angular	lecture aléatoire anguleuse	シャッフル（角形）	embaralhar angular	随机播放（折线）
+shuffle simple	Zufallswiedergabe (einfach)	mezclar simple	lecture aléatoire simple	シャッフル（シンプル）	embaralhar simples	随机播放（简易）
+side eye	Seitenblick	mirada de reojo	regard de côté	横目	olhar de lado	斜眼
+sidebar	Seitenleiste	barra lateral	barre latérale	サイドバー	barra lateral	侧边栏
+sidebar simple	Seitenleiste (einfach)	barra lateral simple	barre latérale simple	サイドバー（シンプル）	barra lateral simples	侧边栏（简易）
+sigma	Sigma	sigma	sigma	シグマ	sigma	西格玛
+sign in	Anmelden	iniciar sesión	se connecter	サインイン	entrar	登录
+sign out	Abmelden	cerrar sesión	se déconnecter	サインアウト	sair	退出登录
+signature	Unterschrift	firma	signature	署名	assinatura	签名
+signpost	Wegweiser	poste indicador	panneau indicateur	道標	placa de sinalização	路标
+silence	Stille	silencio	silence	沈黙	silêncio	沉默
+silly	albern	tonto	farceur	おどける	bobo	傻乎乎
+sim card	SIM-Karte	tarjeta SIM	carte SIM	SIMカード	cartão SIM	SIM 卡
+sing	singen	cantar	chanter	歌う	cantar	唱歌
+siren	Sirene	sirena	sirène	サイレン	sirene	警报器
+skeptical	skeptisch	escéptico	sceptique	懐疑的	cético	将信将疑
+sketch logo	Sketch-Logo	logotipo de Sketch	logo Sketch	Sketchロゴ	logotipo do Sketch	Sketch 标志
+skip back	Zurückspringen	saltar atrás	piste précédente	前へスキップ	pular para trás	上一首
+skip back circle	Zurückspringen im Kreis	saltar atrás en círculo	piste précédente dans un cercle	前へスキップ（丸）	pular para trás em círculo	上一首（圆形）
+skip forward	Vorspringen	saltar adelante	piste suivante	次へスキップ	pular para frente	下一首
+skip forward circle	Vorspringen im Kreis	saltar adelante en círculo	piste suivante dans un cercle	次へスキップ（丸）	pular para frente em círculo	下一首（圆形）
+skull	Totenkopf	calavera	crâne	ドクロ	caveira	骷髅
+skype logo	Skype-Logo	logotipo de Skype	logo Skype	Skypeロゴ	logotipo do Skype	Skype 标志
+slack logo	Slack-Logo	logotipo de Slack	logo Slack	Slackロゴ	logotipo do Slack	Slack 标志
+sleep	schlafen	dormir	dormir	眠る	dormir	睡觉
+sliders	Regler	controles deslizantes	curseurs	スライダー	controles deslizantes	滑块
+sliders horizontal	Regler (horizontal)	controles deslizantes horizontales	curseurs horizontaux	スライダー（水平）	controles deslizantes horizontais	滑块（水平）
+slideshow	Diashow	presentación de imágenes	diaporama	スライドショー	apresentação de imagens	幻灯片放映
+slither	schlängeln	reptar	serpenter	にょろにょろ	rastejar	蜿蜒爬行
+slow	langsam	lento	lent	ゆっくり	devagar	缓慢
+small	klein	pequeño	petit	小さく	pequeno	渺小
+smash	zerschmettern	aplastar	fracasser	叩きつける	esmagar	砸
+smiley	Smiley	carita sonriente	smiley	スマイリー	carinha sorridente	笑脸
+smiley angry	Smiley wütend	carita enojada	smiley en colère	スマイリー（怒り）	carinha brava	怒脸
+smiley blank	Smiley leer	carita en blanco	smiley vide	スマイリー（無表情）	carinha em branco	无表情脸
+smiley meh	Smiley unbeeindruckt	carita meh	smiley blasé	スマイリー（微妙）	carinha meh	无感脸
+smiley melting	Smiley schmelzend	carita derritiéndose	smiley qui fond	スマイリー（溶ける）	carinha derretendo	融化脸
+smiley nervous	Smiley nervös	carita nerviosa	smiley nerveux	スマイリー（緊張）	carinha nervosa	紧张脸
+smiley sad	Smiley traurig	carita triste	smiley triste	スマイリー（悲しい）	carinha triste	悲伤脸
+smiley sticker	Smiley-Sticker	carita pegatina	autocollant smiley	スマイリー（ステッカー）	carinha adesivo	笑脸贴纸
+smiley wink	Smiley zwinkernd	carita guiñando	smiley qui fait un clin d'œil	スマイリー（ウインク）	carinha piscando	眨眼脸
+smiley x eyes	Smiley mit X-Augen	carita con ojos en x	smiley avec yeux en croix	スマイリー（×目）	carinha com olhos em x	叉叉眼脸
+smirk	fieses Grinsen	sonrisa burlona	sourire narquois	にやにや	sorriso irônico	坏笑
+smitten	hingerissen	prendado	séduit	ぞっこん	encantado	倾心
+smooch	Schmatzer	besote	gros bisou	ちゅー	beijão	啵啵
+snail	Schnecke	caracol	escargot	カタツムリ	caracol	蜗牛
+snake	Schlange	serpiente	serpent	ヘビ	cobra	蛇
+snapchat logo	Snapchat-Logo	logotipo de Snapchat	logo Snapchat	Snapchatロゴ	logotipo do Snapchat	Snapchat 标志
+snarl	fauchen	mostrar los dientes	montrer les crocs	歯をむく	mostrar os dentes	龇牙低吼
+sneak	schleichen	escabullirse	se faufiler	忍び足	esgueirar-se	潜行
+sneaker	Sneaker	zapatilla deportiva	basket	スニーカー	tênis	运动鞋
+sneaker move	Sneaker in Bewegung	zapatilla deportiva en movimiento	basket en mouvement	スニーカー（動き）	tênis em movimento	运动鞋（运动中）
+sniffle	schniefen	gimotear	renifler	すすり泣き	fungar	抽鼻子
+snore	schnarchen	roncar	ronfler	いびき	roncar	打鼾
+snout	Schnauze	hocico	museau	鼻先	focinho	口鼻
+snowflake	Schneeflocke	copo de nieve	flocon de neige	雪の結晶	floco de neve	雪花
+sob	schluchzen	sollozar	sangloter	号泣	soluçar	啜泣
+soccer ball	Fußball	balón de fútbol	ballon de football	サッカーボール	bola de futebol	足球
+sock	Socke	calcetín	chaussette	靴下	meia	袜子
+soft	weich	suave	tout doux	やわらか	suave	柔和
+solar panel	Solarpanel	panel solar	panneau solaire	ソーラーパネル	painel solar	太阳能板
+solar roof	Solardach	techo solar	toit solaire	ソーラー屋根	telhado solar	太阳能屋顶
+solidarity	Solidarität	solidaridad	solidarité	連帯	solidariedade	团结
+sort ascending	Aufsteigend sortieren	ordenar ascendente	tri croissant	昇順	ordenar crescente	升序排序
+sort descending	Absteigend sortieren	ordenar descendente	tri décroissant	降順	ordenar decrescente	降序排序
+soundcloud logo	SoundCloud-Logo	logotipo de SoundCloud	logo SoundCloud	SoundCloudロゴ	logotipo do SoundCloud	SoundCloud 标志
+spade	Pik	naipe de picas	pique	スペード	naipe de espadas	黑桃
+sparkle	Glitzerstern	chispa	étoile scintillante	きらめき	faísca	闪光
+sparkle eyes	funkelnde Augen	ojos brillantes	yeux brillants	きらきらの目	olhos brilhantes	闪亮眼睛
+sparkles	Glitzer	destellos	étincelles	キラキラ	brilhos	闪闪发光
+speaker hifi	Hi-Fi-Lautsprecher	altavoz hi-fi	enceinte hi-fi	ハイファイスピーカー	caixa de som hi-fi	高保真音箱
+speaker high	Lautsprecher laut	altavoz volumen alto	haut-parleur volume fort	スピーカー（大）	caixa de som volume alto	扬声器（高音量）
+speaker low	Lautsprecher leise	altavoz volumen bajo	haut-parleur volume faible	スピーカー（小）	caixa de som volume baixo	扬声器（低音量）
+speaker none	Lautsprecher stumm	altavoz sin volumen	haut-parleur sans son	スピーカー（なし）	caixa de som sem volume	扬声器（无声）
+speaker simple high	Lautsprecher (einfach) laut	altavoz simple volumen alto	haut-parleur simple volume fort	スピーカー（シンプル・大）	caixa de som simples volume alto	扬声器（简易，高音量）
+speaker simple low	Lautsprecher (einfach) leise	altavoz simple volumen bajo	haut-parleur simple volume faible	スピーカー（シンプル・小）	caixa de som simples volume baixo	扬声器（简易，低音量）
+speaker simple none	Lautsprecher (einfach) stumm	altavoz simple sin volumen	haut-parleur simple sans son	スピーカー（シンプル・なし）	caixa de som simples sem volume	扬声器（简易，无声）
+speaker simple slash	Lautsprecher (einfach) durchgestrichen	altavoz simple tachado	haut-parleur simple barré	スピーカー（シンプル・斜線）	caixa de som simples riscada	扬声器（简易，斜线）
+speaker simple x	Lautsprecher (einfach) mit X	altavoz simple con x	haut-parleur simple avec x	スピーカー（シンプル・×）	caixa de som simples com x	扬声器（简易，叉号）
+speaker slash	Lautsprecher durchgestrichen	altavoz tachado	haut-parleur barré	スピーカー（斜線）	caixa de som riscada	扬声器（斜线）
+speaker x	Lautsprecher mit X	altavoz con x	haut-parleur avec x	スピーカー（×）	caixa de som com x	扬声器（叉号）
+speechless	sprachlos	sin palabras	sans voix	絶句	sem palavras	无语
+speedometer	Tachometer	velocímetro	compteur de vitesse	スピードメーター	velocímetro	速度表
+spell	Zauberspruch	hechizo	sortilège	呪文	feitiço	咒语
+sphere	Kugel	esfera	sphère	球体	esfera	球体
+spider	Spinne	araña	araignée	クモ	aranha	蜘蛛
+spinner	Ladekreis	indicador de carga	indicateur de chargement	スピナー	indicador de carregamento	加载中
+spinner ball	Ladekreis (Kugel)	indicador de carga con bola	indicateur de chargement (boule)	スピナー（ボール）	indicador de carregamento com bola	加载中（圆点）
+spinner gap	Ladekreis mit Lücke	indicador de carga con hueco	indicateur de chargement avec interstice	スピナー（隙間）	indicador de carregamento com lacuna	加载中（缺口）
+spiral	Spirale	espiral	spirale	渦巻き	espiral	螺旋
+split horizontal	Horizontal teilen	dividir horizontalmente	diviser horizontalement	分割（水平）	dividir horizontalmente	水平分割
+split vertical	Vertikal teilen	dividir verticalmente	diviser verticalement	分割（垂直）	dividir verticalmente	垂直分割
+spooky	gruselig	espeluznante	sinistre	不気味	assustador	阴森
+spotify logo	Spotify-Logo	logotipo de Spotify	logo Spotify	Spotifyロゴ	logotipo do Spotify	Spotify 标志
+spout	Wasserstrahl	chorro	jet d'eau	潮吹き	jato	喷水
+spray bottle	Sprühflasche	pulverizador	flacon pulvérisateur	スプレーボトル	borrifador	喷雾瓶
+square	Quadrat	cuadrado	carré	正方形	quadrado	方形
+square half	Halbes Quadrat	cuadrado mitad	demi-carré	正方形（半分）	quadrado metade	半个方形
+square half bottom	Halbes Quadrat unten	cuadrado mitad inferior	demi-carré bas	正方形（下半分）	quadrado metade inferior	半个方形（下半）
+square logo	Square-Logo	logotipo de Square	logo Square	Squareロゴ	logotipo do Square	Square 标志
+square split horizontal	Quadrat horizontal geteilt	cuadrado dividido horizontalmente	carré divisé horizontalement	正方形（水平分割）	quadrado dividido horizontalmente	方形（水平分割）
+square split vertical	Quadrat vertikal geteilt	cuadrado dividido verticalmente	carré divisé verticalement	正方形（垂直分割）	quadrado dividido verticalmente	方形（垂直分割）
+squares four	Vier Quadrate	cuatro cuadrados	quatre carrés	正方形（4つ）	quatro quadrados	四个方形
+squint	Augen zusammenkneifen	entrecerrar los ojos	plisser les yeux	目を細める	apertar os olhos	眯眼
+squish	zusammendrücken	apretujar	serrer fort	むぎゅっ	espremer	挤压
+stack	Stapel	pila	pile	スタック	pilha	堆叠
+stack minus	Stapel mit Minus	pila con menos	pile avec moins	スタック（マイナス）	pilha com menos	堆叠（减号）
+stack overflow logo	Stack-Overflow-Logo	logotipo de Stack Overflow	logo Stack Overflow	Stack Overflowロゴ	logotipo do Stack Overflow	Stack Overflow 标志
+stack plus	Stapel mit Plus	pila con más	pile avec plus	スタック（プラス）	pilha com mais	堆叠（加号）
+stack simple	Stapel (einfach)	pila simple	pile simple	スタック（シンプル）	pilha simples	堆叠（简易）
+stairs	Treppe	escaleras	escalier	階段	escadas	楼梯
+stamp	Stempel	sello de goma	tampon	スタンプ	carimbo	图章
+standard definition	SD	definición estándar	définition standard	標準画質（SD）	definição padrão	标清
+star	Stern	estrella	étoile	星	estrela	星星
+star and crescent	Stern und Halbmond	estrella y media luna	étoile et croissant	星と三日月	estrela e crescente	星月
+star eyes	Sternenaugen	ojos de estrella	yeux en étoile	星の目	olhos de estrela	星星眼
+star four	Vierzackiger Stern	estrella de cuatro puntas	étoile à quatre branches	四芒星	estrela de quatro pontas	四角星
+star half	Halber Stern	media estrella	demi-étoile	半分の星	meia estrela	半颗星
+star of david	Davidstern	estrella de David	étoile de David	ダビデの星	estrela de Davi	大卫之星
+stare	starren	mirar fijamente	fixer	じっと見る	encarar	凝视
+staring	starrend	mirada fija	regard fixe	凝視	olhar fixo	盯着
+starry eyes	Augen voller Sterne	ojos estrellados	yeux étoilés	輝く瞳	olhos estrelados	星光闪闪的眼睛
+startled	aufgeschreckt	sobresaltado	sursauté	びっくり	sobressaltado	受惊
+steam	Dampf	vapor	vapeur	湯気	vapor	冒气
+steam logo	Steam-Logo	logotipo de Steam	logo Steam	Steamロゴ	logotipo da Steam	Steam 标志
+steering wheel	Lenkrad	volante	volant	ハンドル	volante	方向盘
+steps	Stufen	escalones	marches	ステップ	degraus	台阶
+stethoscope	Stethoskop	estetoscopio	stéthoscope	聴診器	estetoscópio	听诊器
+sticker	Sticker	pegatina	autocollant	ステッカー	adesivo	贴纸
+stool	Hocker	taburete	tabouret	スツール	banquinho	凳子
+stop	Stopp	detener	arrêt	停止	parar	停止
+stop circle	Stopp im Kreis	detener en círculo	arrêt dans un cercle	停止（丸）	parar em círculo	停止（圆形）
+storefront	Ladengeschäft	tienda	devanture	店舗	loja	店面
+straight	gerade	serio	droit	平静	sério	直白
+straight face	ernstes Gesicht	cara seria	visage sérieux	すまし顔	cara séria	正经脸
+strategy	Strategie	estrategia	stratégie	戦略	estratégia	战略
+stripe logo	Stripe-Logo	logotipo de Stripe	logo Stripe	Stripeロゴ	logotipo do Stripe	Stripe 标志
+student	Student	estudiante	étudiant	学生	estudante	学生
+study	lernen	estudiar	étudier	勉強	estudar	学习
+stunned	fassungslos	aturdido	abasourdi	呆然	aturdido	呆住
+subset of	Teilmenge von	subconjunto de	sous-ensemble de	部分集合	subconjunto de	子集
+subset proper of	echte Teilmenge von	subconjunto propio de	sous-ensemble strict de	真部分集合	subconjunto próprio de	真子集
+subtitles	Untertitel	subtítulos	sous-titres	字幕	legendas	字幕
+subtitles slash	Untertitel durchgestrichen	subtítulos tachados	sous-titres barrés	字幕（斜線）	legendas riscadas	字幕（斜线）
+subtract	Differenz	restar	soustraction	型抜き	subtrair	减去
+subtract square	Differenz (Quadrat)	restar cuadrado	soustraction (carré)	型抜き（四角）	subtrair quadrado	减去（方形）
+subway	U-Bahn	metro	métro	地下鉄	metrô	地铁
+suitcase	Koffer	maleta	valise	スーツケース	mala	手提箱
+suitcase rolling	Rollkoffer	maleta con ruedas	valise à roulettes	キャリーケース	mala com rodinhas	拉杆箱
+suitcase simple	Koffer (einfach)	maleta simple	valise simple	スーツケース（シンプル）	mala simples	手提箱（简易）
+sulk	eingeschnappt sein	enfurruñarse	faire la tête	すねる	emburrar	生闷气
+sun	Sonne	sol	soleil	太陽	sol	太阳
+sun dim	Sonne schwach	sol tenue	soleil faible	太陽（弱）	sol fraco	太阳（暗）
+sun horizon	Sonne am Horizont	sol en el horizonte	soleil à l'horizon	太陽（地平線）	sol no horizonte	地平线上的太阳
+sunglasses	Sonnenbrille	gafas de sol	lunettes de soleil	サングラス	óculos de sol	太阳镜
+superset of	Obermenge von	superconjunto de	sur-ensemble de	上位集合	superconjunto de	超集
+superset proper of	echte Obermenge von	superconjunto propio de	sur-ensemble strict de	真上位集合	superconjunto próprio de	真超集
+suspicious	misstrauisch	sospechoso	méfiant	疑わしい	desconfiado	可疑
+swap	Tauschen	intercambiar	échanger	入れ替え	trocar	交换
+swatches	Farbfelder	muestras de color	nuancier	カラースウォッチ	amostras de cor	色板
+sweat	Schweiß	sudor	sueur	冷や汗	suor	冒汗
+sweat drop	Schweißtropfen	gota de sudor	goutte de sueur	汗のしずく	gota de suor	汗滴
+swim	schwimmen	nadar	nager	泳ぐ	nadar	游泳
+swimming pool	Schwimmbad	piscina	piscine	プール	piscina	游泳池
+sword	Schwert	espada	épée	剣	espada	剑
+synagogue	Synagoge	sinagoga	synagogue	シナゴーグ	sinagoga	犹太教堂
+syringe	Spritze	jeringa	seringue	注射器	seringa	注射器
+t shirt	T-Shirt	camiseta	t-shirt	Tシャツ	camiseta	T 恤
+table	Tabelle	tabla	tableau	表	tabela	表格
+table flip	Tisch umwerfen	volcar la mesa	renverser la table	ちゃぶ台返し	virar a mesa	掀桌
+tabs	Tabs	pestañas	onglets	タブ	abas	标签页
+tag	Etikett	etiqueta	étiquette	タグ	etiqueta	标签
+tag chevron	Etikett mit Chevron	etiqueta con cheurón	étiquette chevron	タグ（シェブロン）	etiqueta com chevron	标签（V 形）
+tag simple	Etikett (einfach)	etiqueta simple	étiquette simple	タグ（シンプル）	etiqueta simples	标签（简易）
+target	Zielscheibe	diana	cible	的	alvo	靶心
+taxi	Taxi	taxi	taxi	タクシー	táxi	出租车
+tea	Tee	té	thé	お茶	chá	喝茶
+tea bag	Teebeutel	bolsita de té	sachet de thé	ティーバッグ	saquinho de chá	茶包
+tear	Träne	lágrima	larme	一粒の涙	lágrima	泪滴
+telegram logo	Telegram-Logo	logotipo de Telegram	logo Telegram	Telegramロゴ	logotipo do Telegram	Telegram 标志
+television	Fernseher	televisión	télévision	テレビ	televisão	电视
+television simple	Fernseher (einfach)	televisión simple	télévision simple	テレビ（シンプル）	televisão simples	电视（简易）
+tender	zärtlich	tierno	tendre	慈しみ	terno	柔情
+tennis ball	Tennisball	pelota de tenis	balle de tennis	テニスボール	bola de tênis	网球
+tent	Zelt	tienda de campaña	tente	テント	barraca	帐篷
+terminal	Terminal	terminal	terminal	ターミナル	terminal	终端
+terminal window	Terminalfenster	ventana de terminal	fenêtre de terminal	ターミナルウィンドウ	janela de terminal	终端窗口
+test tube	Reagenzglas	tubo de ensayo	éprouvette	試験管	tubo de ensaio	试管
+text a underline	Text A unterstrichen	texto A subrayado	texte A souligné	文字（A下線）	texto A sublinhado	文字 A（下划线）
+text aa	Text Aa	texto Aa	texte Aa	文字（Aa）	texto Aa	文字 Aa
+text align center	Text zentriert	alinear texto al centro	texte centré	テキスト中央揃え	alinhar texto ao centro	文字居中对齐
+text align justify	Text Blocksatz	justificar texto	texte justifié	テキスト両端揃え	justificar texto	文字两端对齐
+text align left	Text linksbündig	alinear texto a la izquierda	texte aligné à gauche	テキスト左揃え	alinhar texto à esquerda	文字左对齐
+text align right	Text rechtsbündig	alinear texto a la derecha	texte aligné à droite	テキスト右揃え	alinhar texto à direita	文字右对齐
+text b	Text fett	negrita	texte gras	太字	negrito	粗体
+text columns	Textspalten	columnas de texto	colonnes de texte	テキスト段組み	colunas de texto	文字分栏
+text h	Überschrift	encabezado	titre	見出し	título	标题
+text h five	Überschrift 5	encabezado 5	titre 5	見出し（5）	título 5	五级标题
+text h four	Überschrift 4	encabezado 4	titre 4	見出し（4）	título 4	四级标题
+text h one	Überschrift 1	encabezado 1	titre 1	見出し（1）	título 1	一级标题
+text h six	Überschrift 6	encabezado 6	titre 6	見出し（6）	título 6	六级标题
+text h three	Überschrift 3	encabezado 3	titre 3	見出し（3）	título 3	三级标题
+text h two	Überschrift 2	encabezado 2	titre 2	見出し（2）	título 2	二级标题
+text indent	Einzug vergrößern	aumentar sangría	augmenter le retrait	インデント	aumentar recuo	增加缩进
+text italic	Text kursiv	cursiva	texte italique	斜体	itálico	斜体
+text outdent	Einzug verkleinern	reducir sangría	diminuer le retrait	インデント解除	diminuir recuo	减少缩进
+text strikethrough	Text durchgestrichen	tachado	texte barré	取り消し線	tachado	删除线
+text subscript	Text tiefgestellt	subíndice	texte en indice	下付き文字	subscrito	下标
+text superscript	Text hochgestellt	superíndice	texte en exposant	上付き文字	sobrescrito	上标
+text t	Text T	texto T	texte T	文字（T）	texto T	文字 T
+text t slash	Text T durchgestrichen	texto T tachado	texte T barré	文字（T・斜線）	texto T riscado	文字 T（斜线）
+text underline	Text unterstrichen	subrayado	texte souligné	下線	sublinhado	下划线
+textbox	Textfeld	cuadro de texto	zone de texte	テキストボックス	caixa de texto	文本框
+thank you	danke schön	muchas gracias	merci beaucoup	ありがとう	muito obrigado	谢谢你
+thanks	danke	gracias	merci	どうも	obrigado	谢谢
+that way	da lang	por allá	par là	あっちへ	por ali	往那边
+thermometer	Thermometer	termómetro	thermomètre	温度計	termômetro	温度计
+thermometer cold	Thermometer kalt	termómetro frío	thermomètre froid	温度計（低温）	termômetro frio	温度计（低温）
+thermometer hot	Thermometer heiß	termómetro caliente	thermomètre chaud	温度計（高温）	termômetro quente	温度计（高温）
+thermometer simple	Thermometer (einfach)	termómetro simple	thermomètre simple	温度計（シンプル）	termômetro simples	温度计（简易）
+thinking	denken	pensando	réfléchir	考え中	pensando	思考
+threads logo	Threads-Logo	logotipo de Threads	logo Threads	Threadsロゴ	logotipo do Threads	Threads 标志
+three d	3D	3D	3D	3D	3D	3D
+throw	werfen	lanzar	lancer	投げる	arremessar	扔
+thumbs down	Daumen runter	pulgar abajo	pouce vers le bas	親指を下に向ける	polegar para baixo	踩
+thumbs up	Daumen hoch	pulgar arriba	pouce vers le haut	親指を上に向ける	polegar para cima	点赞
+ticket	Ticket	boleto	billet	チケット	ingresso	票
+tidal logo	Tidal-Logo	logotipo de Tidal	logo Tidal	TIDALロゴ	logotipo do Tidal	Tidal 标志
+tiktok logo	TikTok-Logo	logotipo de TikTok	logo TikTok	TikTokロゴ	logotipo do TikTok	TikTok 标志
+tilde	Tilde	tilde	tilde	チルダ	til	波浪号
+timer	Timer	temporizador	minuteur	タイマー	temporizador	计时器
+tiny sorry	ganz kleines Sorry	perdoncito	tout petit désolé	ちょっとごめん	desculpinha	小声道歉
+tip jar	Trinkgeldglas	bote de propinas	pot à pourboires	チップ入れ	pote de gorjetas	小费罐
+tipi	Tipi	tipi	tipi	ティピー	tipi	圆锥形帐篷
+tire	Reifen	neumático	pneu	タイヤ	pneu	轮胎
+toast	zuprosten	brindar	trinquer	祝杯	brindar	碰杯
+toggle left	Schalter links	interruptor a la izquierda	interrupteur à gauche	トグル（左）	interruptor à esquerda	开关（左）
+toggle right	Schalter rechts	interruptor a la derecha	interrupteur à droite	トグル（右）	interruptor à direita	开关（右）
+toilet	Toilette	inodoro	toilettes	トイレ	vaso sanitário	马桶
+toilet paper	Toilettenpapier	papel higiénico	papier toilette	トイレットペーパー	papel higiênico	卫生纸
+tongue	Zunge	lengua	langue	舌を出す	língua	吐舌
+tongue tied	stammeln	lengua trabada	bafouiller	口ごもる	língua presa	语塞
+toolbox	Werkzeugkasten	caja de herramientas	boîte à outils	工具箱	caixa de ferramentas	工具箱
+tooth	Zahn	diente	dent	歯	dente	牙齿
+tornado	Tornado	tornado	tornade	竜巻	tornado	龙卷风
+tote	Stofftasche	bolsa de tela	cabas	トートバッグ	ecobag	托特包
+tote simple	Stofftasche (einfach)	bolsa de tela simple	cabas simple	トートバッグ（シンプル）	ecobag simples	托特包（简易）
+towel	Handtuch	toalla	serviette	タオル	toalha	毛巾
+tractor	Traktor	tractor	tracteur	トラクター	trator	拖拉机
+trademark	Marke (TM)	marca comercial	marque (TM)	商標	marca comercial	商标
+trademark registered	Eingetragene Marke (R)	marca registrada	marque déposée (R)	登録商標	marca registrada	注册商标
+traffic cone	Leitkegel	cono de tráfico	cône de signalisation	三角コーン	cone de trânsito	交通锥
+traffic sign	Verkehrsschild	señal de tráfico	panneau de signalisation	交通標識	placa de trânsito	交通标志
+traffic signal	Ampel	semáforo	feu de signalisation	信号機	semáforo	交通信号灯
+train	Zug	tren	train	電車	trem	火车
+train regional	Regionalzug	tren regional	train régional	地域列車	trem regional	区域列车
+train simple	Zug (einfach)	tren simple	train simple	電車（シンプル）	trem simples	火车（简易）
+tram	Straßenbahn	tranvía	tramway	路面電車	bonde	有轨电车
+translate	Übersetzen	traducir	traduire	翻訳	traduzir	翻译
+trash	Mülleimer	papelera	poubelle	ゴミ箱	lixeira	垃圾桶
+trash simple	Mülleimer (einfach)	papelera simple	poubelle simple	ゴミ箱（シンプル）	lixeira simples	垃圾桶（简易）
+tray	Ablage	bandeja	bac	トレイ	bandeja	托盘
+tray arrow down	Ablage mit Pfeil unten	bandeja con flecha abajo	bac avec flèche bas	トレイ（下矢印）	bandeja com seta para baixo	托盘（向下箭头）
+tray arrow up	Ablage mit Pfeil oben	bandeja con flecha arriba	bac avec flèche haut	トレイ（上矢印）	bandeja com seta para cima	托盘（向上箭头）
+treasure chest	Schatztruhe	cofre del tesoro	coffre au trésor	宝箱	baú do tesouro	宝箱
+tree	Baum	árbol	arbre	木	árvore	树
+tree evergreen	Nadelbaum	árbol de hoja perenne	conifère	常緑樹	árvore perene	常青树
+tree palm	Palme	palmera	palmier	ヤシの木	palmeira	棕榈树
+tree structure	Baumstruktur	estructura de árbol	structure arborescente	ツリー構造	estrutura em árvore	树形结构
+tree view	Baumansicht	vista de árbol	vue arborescente	ツリー表示	visualização em árvore	树状视图
+trend down	Abwärtstrend	tendencia a la baja	tendance à la baisse	下降トレンド	tendência de queda	下降趋势
+trend up	Aufwärtstrend	tendencia al alza	tendance à la hausse	上昇トレンド	tendência de alta	上升趋势
+triangle	Dreieck	triángulo	triangle	三角形	triângulo	三角形
+triangle dashed	Dreieck gestrichelt	triángulo discontinuo	triangle en pointillés	三角形（破線）	triângulo tracejado	三角形（虚线）
+trolley	Gepäckwagen	carrito de equipaje	chariot à bagages	手荷物カート	carrinho de bagagem	手推车
+trolley suitcase	Trolley-Koffer	carrito con maleta	chariot avec valise	カート（スーツケース）	carrinho com mala	行李推车
+trophy	Pokal	trofeo	trophée	トロフィー	troféu	奖杯
+truck	Lastwagen	camión	camion	トラック	caminhão	卡车
+truck trailer	Sattelzug	camión con remolque	semi-remorque	トレーラー	caminhão com carreta	半挂卡车
+tsk	tsk	tsk	tss	ちっ	tsk	啧
+tumbleweed	Steppenläufer	planta rodadora	boule d'herbe sèche	回転草	planta rolante	滚草
+tumblr logo	Tumblr-Logo	logotipo de Tumblr	logo Tumblr	Tumblrロゴ	logotipo do Tumblr	Tumblr 标志
+tweet	zwitschern	pío	gazouiller	さえずり	piu	啾啾
+twitch logo	Twitch-Logo	logotipo de Twitch	logo Twitch	Twitchロゴ	logotipo da Twitch	Twitch 标志
+twitter logo	Twitter-Logo	logotipo de Twitter	logo Twitter	Twitterロゴ	logotipo do Twitter	Twitter 标志
+typing	tippen	escribiendo	taper	入力中	digitando	打字
+ugly cry	Heulkrampf	llanto desconsolado	grosse crise de larmes	顔をくしゃくしゃにして泣く	choro feio	嚎啕大哭
+umbrella	Regenschirm	paraguas	parapluie	傘	guarda-chuva	雨伞
+umbrella simple	Regenschirm (einfach)	paraguas simple	parapluie simple	傘（シンプル）	guarda-chuva simples	雨伞（简易）
+unamused	nicht amüsiert	sin gracia	pas amusé	不満げ	de cara fechada	不高兴
+unbothered	unbeeindruckt	impasible	imperturbable	平気	impassível	毫不在意
+uncertain	ungewiss	incierto	incertain	不確か	incerto	不确定
+unconvinced	nicht überzeugt	poco convencido	peu convaincu	納得いかない	não convencido	不信服
+uneasy	unbehaglich	inquieto	mal à l'aise	不安	inquieto	不安
+unhappy	unglücklich	infeliz	malheureux	不幸せ	infeliz	不开心
+unimpressed	wenig beeindruckt	poco impresionado	pas impressionné	感心しない	pouco impressionado	不为所动
+union	Vereinigungsmenge	unión	union (ensembles)	和集合	união	并集
+unite	Vereinigen	unir	unir les formes	結合	unir	联合
+unite square	Vereinigen (Quadrat)	unir cuadrado	unir les formes (carré)	結合（四角）	unir quadrado	联合（方形）
+unsure	unsicher	inseguro	pas sûr	自信がない	inseguro	拿不准
+upload	Hochladen	subir	téléverser	アップロード	enviar	上传
+upload simple	Hochladen (einfach)	subir simple	téléverser (simple)	アップロード（シンプル）	enviar simples	上传（简易）
+upset	aufgebracht	disgustado	contrarié	動揺	chateado	心烦
+usb	USB	USB	USB	USB	USB	USB
+user	Benutzer	usuario	utilisateur	ユーザー	usuário	用户
+user check	Benutzer mit Häkchen	usuario con marca de verificación	utilisateur avec coche	ユーザー（チェック）	usuário com marca de seleção	用户（勾选）
+user circle	Benutzer im Kreis	usuario en círculo	utilisateur dans un cercle	ユーザー（丸）	usuário em círculo	圆形用户
+user circle check	Benutzer im Kreis mit Häkchen	usuario en círculo con marca de verificación	utilisateur dans un cercle avec coche	ユーザー（丸・チェック）	usuário em círculo com marca de seleção	圆形用户（勾选）
+user circle dashed	Benutzer im Kreis gestrichelt	usuario en círculo discontinuo	utilisateur dans un cercle en pointillés	ユーザー（丸・破線）	usuário em círculo tracejado	圆形用户（虚线）
+user circle gear	Benutzer im Kreis mit Zahnrad	usuario en círculo con engranaje	utilisateur dans un cercle avec roue dentée	ユーザー（丸・歯車）	usuário em círculo com engrenagem	圆形用户（齿轮）
+user circle minus	Benutzer im Kreis mit Minus	usuario en círculo con menos	utilisateur dans un cercle avec moins	ユーザー（丸・マイナス）	usuário em círculo com menos	圆形用户（减号）
+user circle plus	Benutzer im Kreis mit Plus	usuario en círculo con más	utilisateur dans un cercle avec plus	ユーザー（丸・プラス）	usuário em círculo com mais	圆形用户（加号）
+user focus	Benutzer mit Fokus	usuario con enfoque	utilisateur avec cadre de reconnaissance	ユーザー（フォーカス）	usuário com foco	用户（聚焦）
+user gear	Benutzer mit Zahnrad	usuario con engranaje	utilisateur avec roue dentée	ユーザー（歯車）	usuário com engrenagem	用户（齿轮）
+user list	Benutzerliste	usuario con lista	liste d'utilisateurs	ユーザー（リスト）	usuário com lista	用户列表
+user minus	Benutzer mit Minus	usuario con menos	utilisateur avec moins	ユーザー（マイナス）	usuário com menos	用户（减号）
+user plus	Benutzer mit Plus	usuario con más	utilisateur avec plus	ユーザー（プラス）	usuário com mais	用户（加号）
+user rectangle	Benutzer im Rechteck	usuario en rectángulo	utilisateur dans un rectangle	ユーザー（長方形）	usuário em retângulo	矩形用户
+user sound	Benutzer mit Schallwellen	usuario con sonido	utilisateur avec ondes sonores	ユーザー（音声）	usuário com som	用户（声音）
+user square	Benutzer im Quadrat	usuario en cuadrado	utilisateur dans un carré	ユーザー（四角）	usuário em quadrado	方形用户
+user switch	Benutzerwechsel	cambiar de usuario	changement d'utilisateur	ユーザー（切り替え）	trocar de usuário	切换用户
+users	Mehrere Benutzer	usuarios	utilisateurs	ユーザー（複数）	usuários	多个用户
+users four	Vier Benutzer	cuatro usuarios	quatre utilisateurs	ユーザー（4人）	quatro usuários	四位用户
+users three	Drei Benutzer	tres usuarios	trois utilisateurs	ユーザー（3人）	três usuários	三位用户
+van	Transporter	furgoneta	camionnette	バン	van	面包车
+vault	Tresor	caja fuerte	coffre-fort	金庫室	cofre	保险库
+vector three	Vektor 3D	vector 3D	vecteur 3D	ベクトル（3D）	vetor 3D	三维向量
+vector two	Vektor 2D	vector 2D	vecteur 2D	ベクトル（2D）	vetor 2D	二维向量
+vengeful	rachsüchtig	vengativo	vengeur	復讐に燃える	vingativo	复仇
+vibrate	Vibration	vibrar	vibreur	バイブレーション	vibrar	振动
+victory	Sieg	victoria	victoire	勝利	vitória	胜利
+video	Video	video	vidéo	動画	vídeo	视频
+video camera	Videokamera	videocámara	caméra	ビデオカメラ	câmera de vídeo	摄像机
+video camera slash	Videokamera durchgestrichen	videocámara tachada	caméra barrée	ビデオカメラ（斜線）	câmera de vídeo riscada	摄像机（斜线）
+video conference	Videokonferenz	videoconferencia	visioconférence	ビデオ会議	videoconferência	视频会议
+vignette	Vignette	viñeteado	vignettage	ビネット	vinheta	暗角
+vinyl record	Schallplatte	disco de vinilo	disque vinyle	レコード盤	disco de vinil	黑胶唱片
+virtual reality	Virtuelle Realität	realidad virtual	réalité virtuelle	バーチャルリアリティ	realidade virtual	虚拟现实
+virus	Virus	virus	virus	ウイルス	vírus	病毒
+visor	Visier	visor	visière	バイザー	viseira	面罩
+voicemail	Mailbox	buzón de voz	messagerie vocale	ボイスメール	caixa postal	语音信箱
+volcano	Vulkan	volcán	volcan	火山	vulcão	火山
+volleyball	Volleyball	voleibol	volley-ball	バレーボール	vôlei	排球
+waddle	watscheln	contonearse	se dandiner	よちよち歩き	gingar	摇摆走
+wail	jammern	lamento	gémir	嘆き	lamento	哀嚎
+wailing	jammernd	lamentándose	en gémissant	嘆き悲しむ	lamentando	嚎啕
+wait	warten	esperar	attendre	待って	esperar	等等
+wall	Mauer	muro	mur	壁	muro	墙
+wallet	Geldbörse	cartera	portefeuille	財布	carteira	钱包
+wand	Stab schwingen	varita	agiter la baguette	杖	varinha	挥舞魔杖
+warehouse	Lagerhaus	almacén	entrepôt	倉庫	armazém	仓库
+warm	warm	cálido	chaleureux	温かい	caloroso	温暖
+warning	Warnung	advertencia	avertissement	警告	alerta	警告
+warning circle	Warnung im Kreis	advertencia en círculo	avertissement dans un cercle	警告（丸）	alerta em círculo	警告（圆形）
+warning diamond	Warnung in Raute	advertencia en rombo	avertissement dans un losange	警告（ひし形）	alerta em losango	警告（菱形）
+warning octagon	Warnung im Achteck	advertencia en octágono	avertissement dans un octogone	警告（八角形）	alerta em octógono	警告（八边形）
+washing machine	Waschmaschine	lavadora	lave-linge	洗濯機	máquina de lavar	洗衣机
+watch	Armbanduhr	reloj de pulsera	montre	腕時計	relógio de pulso	手表
+waterfall	Wasserfall	cascada	cascade	滝	cachoeira	瀑布
+wave sawtooth	Sägezahnwelle	onda de diente de sierra	onde en dents de scie	鋸歯状波	onda dente de serra	锯齿波
+wave sine	Sinuswelle	onda senoidal	onde sinusoïdale	正弦波	onda senoidal	正弦波
+wave square	Rechteckwelle	onda cuadrada	onde carrée	矩形波	onda quadrada	方波
+wave triangle	Dreieckwelle	onda triangular	onde triangulaire	三角波	onda triangular	三角波
+waveform	Wellenform	forma de onda	forme d'onde	波形	forma de onda	波形
+waveform slash	Wellenform durchgestrichen	forma de onda tachada	forme d'onde barrée	波形（斜線）	forma de onda riscada	波形（斜线）
+waves	Wellen	olas	vagues	波	ondas	波浪
+webcam	Webcam	cámara web	webcam	ウェブカメラ	webcam	网络摄像头
+webcam slash	Webcam durchgestrichen	cámara web tachada	webcam barrée	ウェブカメラ（斜線）	webcam riscada	网络摄像头（斜线）
+webhooks logo	Webhooks-Logo	logotipo de Webhooks	logo Webhooks	Webhooksロゴ	logotipo do Webhooks	Webhooks 标志
+wechat logo	WeChat-Logo	logotipo de WeChat	logo WeChat	WeChatロゴ	logotipo do WeChat	微信标志
+weep	leise weinen	lagrimear	pleurer doucement	しくしく泣く	lacrimejar	流泪
+weeping	in Tränen aufgelöst	lagrimeando	éploré	涙を流す	lacrimejando	泣不成声
+welcome	willkommen	bienvenido	bienvenue	ようこそ	bem-vindo	欢迎
+welcome back	willkommen zurück	bienvenido de vuelta	bon retour	おかえり	bem-vindo de volta	欢迎回来
+whale	Wal	ballena	baleine	クジラ	baleia	鲸鱼
+whatsapp logo	WhatsApp-Logo	logotipo de WhatsApp	logo WhatsApp	WhatsAppロゴ	logotipo do WhatsApp	WhatsApp 标志
+wheelchair	Rollstuhl	silla de ruedas	fauteuil roulant	車椅子	cadeira de rodas	轮椅
+wheelchair motion	Rollstuhl in Bewegung	silla de ruedas en movimiento	fauteuil roulant en mouvement	車椅子（移動中）	cadeira de rodas em movimento	轮椅（移动）
+whiskers	Schnurrhaare	bigotes	moustaches	ひげ	bigodes	胡须
+whistle	pfeifen	silbar	siffloter	口笛	assobiar	吹口哨
+whoa	hoppla	uau	oh là là	おお	uau	哇哦
+wide eyes	weit aufgerissene Augen	ojos muy abiertos	yeux grands ouverts	見開いた目	olhos bem abertos	睁大眼睛
+wifi high	WLAN hoch	wifi señal alta	wifi niveau haut	Wi-Fi（強）	wifi sinal alto	Wi-Fi（强）
+wifi low	WLAN niedrig	wifi señal baja	wifi niveau bas	Wi-Fi（弱）	wifi sinal baixo	Wi-Fi（弱）
+wifi medium	WLAN mittel	wifi señal media	wifi niveau moyen	Wi-Fi（中）	wifi sinal médio	Wi-Fi（中）
+wifi none	WLAN keines	wifi sin señal	wifi aucun	Wi-Fi（なし）	wifi sem sinal	Wi-Fi（无）
+wifi slash	WLAN durchgestrichen	wifi tachado	wifi barré	Wi-Fi（斜線）	wifi riscado	Wi-Fi（斜线）
+wifi x	WLAN mit X	wifi con x	wifi avec x	Wi-Fi（×）	wifi com x	Wi-Fi（叉号）
+wiggle	wackeln	menearse	remuer	くねくね	remexer	扭动
+win	gewinnen	ganar	gagner	勝った	vencer	获胜
+wince	das Gesicht verziehen	mueca de dolor	grimacer	顔をしかめる	careta de dor	龇牙咧嘴
+wind	Wind	viento	vent	風	vento	风
+windmill	Windmühle	molino de viento	moulin à vent	風力タービン	moinho de vento	风力发电机
+windows logo	Windows-Logo	logotipo de Windows	logo Windows	Windowsロゴ	logotipo do Windows	Windows 标志
+wine	Wein	vino	vin	ワイン	vinho	葡萄酒
+wings	Flügel	alas	ailes	翼	asas	翅膀
+wink	zwinkern	guiño	clin d'œil	ウインク	piscadinha	眨眼
+wipe tears	Tränen wischen	secarse las lágrimas	essuyer ses larmes	涙をぬぐう	enxugar as lágrimas	擦眼泪
+wise	weise	sabio	sage	賢い	sábio	睿智
+wish	Wunsch	deseo	souhait	願い	desejo	许愿
+wistful	wehmütig	nostálgico	mélancolique	物憂げ	nostálgico	惆怅
+wool	Wolle	lana	laine	羊毛	lã	羊毛
+work	arbeiten	trabajar	travailler	仕事	trabalhar	工作
+working	arbeitend	trabajando	au travail	作業中	trabalhando	忙碌
+worried	besorgt	preocupado	inquiet	心配	preocupado	担心
+wow	wow	guau	ouah	わあ	nossa	哇
+wrench	Schraubenschlüssel	llave inglesa	clé à molette	レンチ	chave inglesa	扳手
+write	schreiben	escribir	écrire	書く	escrever	写字
+x	X (Schließen)	x	x (fermer)	バツ	x	叉号
+x circle	X im Kreis	x en círculo	x dans un cercle	バツ（丸）	x em círculo	圆形叉号
+x logo	X-Logo	logotipo de X	logo X	Xロゴ	logotipo do X	X 标志
+x square	X im Quadrat	x en cuadrado	x dans un carré	バツ（四角）	x em quadrado	方形叉号
+xd	XD	XD	XD	XD	XD	XD
+yarn	Wollknäuel	hilo de lana	pelote de laine	毛糸	fio de lã	毛线
+yawn	gähnen	bostezo	bâiller	あくび	bocejo	打哈欠
+yay	juhu	yupi	youpi	やったー	eba	耶
+yell	brüllen	chillar	hurler	怒鳴る	berrar	吼叫
+yelling	brüllend	chillando	en train de hurler	怒鳴り声	berrando	大声吼叫
+yes	ja	sí	oui	はい	sim	是
+yes sir	jawohl	sí señor	à vos ordres	了解です	sim senhor	遵命
+yin yang	Yin und Yang	yin yang	yin et yang	陰陽	yin yang	阴阳
+you	du	tú	toi	あなた	você	你
+youtube logo	YouTube-Logo	logotipo de YouTube	logo YouTube	YouTubeロゴ	logotipo do YouTube	YouTube 标志
+yum	lecker	ñam	miam	おいしい	nham	好吃

@@ -1,0 +1,48 @@
+import { Theme, Palette } from "../theme.slint";
+import { ItemCard, ItemCardVariant, ItemKind } from "../components/item-card.slint";
+import { IconButton } from "../components/icon-button.slint";
+import { SidebarItem, SidebarItemKind } from "../components/sidebar-item.slint";
+import { Icons } from "../icons.slint";
+
+// Fixed-position states for the blind test 2 pixel checks (tests/blind2_pixels.rs): a search-marked card title in
+// any variant (H5); in the dark theme a disabled icon button on the app and surface fills and a selected sidebar row
+// (M20).
+export component Blind2Probe inherits Window {
+    in property <ItemCardVariant> variant: ItemCardVariant.compact;
+    in property <string> card-title: "Invoice reminder";
+    in property <string> mark-before;
+    in property <string> mark: "";
+    in property <bool> dark: false;
+    width: 480px;
+    height: 200px;
+    background: Theme.bg-app;
+    init => { Palette.dark = root.dark; }
+    changed dark => { Palette.dark = root.dark; }
+
+    ItemCard {
+        x: 16px;
+        y: 16px;
+        width: 440px;
+        height: self.preferred-height;
+        variant: root.variant;
+        kind: ItemKind.text;
+        title: root.card-title;
+        preview: "Body line";
+        mark-before: root.mark-before;
+        mark-text: root.mark;
+    }
+
+    // M20: disabled Undo on the app fill (x 16..48) and on the surface fill (x 72..104), y 120..152.
+    IconButton { x: 16px; y: 120px; icon: Icons.arrow-counter-clockwise; tooltip: "Undo"; enabled: false; }
+    Rectangle {
+        x: 64px; y: 112px; width: 48px; height: 48px;
+        background: Theme.bg-surface;
+        IconButton { x: 8px; y: 8px; icon: Icons.arrow-counter-clockwise; tooltip: "Redo"; enabled: false; }
+    }
+    // M20: a selected sidebar row on the sidebar fill, x 240..480, y 112..176.
+    Rectangle {
+        x: 240px; y: 112px; width: 240px; height: 64px;
+        background: Theme.bg-sunken;
+        SidebarItem { x: 16px; y: 16px; width: 200px; kind: SidebarItemKind.list; label: "Work"; selected: true; }
+    }
+}

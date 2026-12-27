@@ -1,0 +1,70 @@
+diff --git a/crates/snipdeck-portable/tests/r7_same_name.rs b/crates/snipdeck-portable/tests/r7_same_name.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/snipdeck-portable/tests/r7_same_name.rs
+@@ -0,0 +1,65 @@
++//! Audit round 7, D7-2: a restore into an empty library keeps two lists of one name apart.
++#![allow(clippy::unwrap_used, clippy::expect_used)]
++mod common;
++use std::io::Cursor;
++
++use common::*;
++use snipdeck_core::{List, Placement};
++use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
++use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable};
++
++fn lists(s: &Store) -> Vec<(String, String, Vec<String>)> {
++    let mut out = Vec::new();
++    for board in s.boards().unwrap() {
++        for list in s.lists(board.id).unwrap() {
++            let items = s.items(list.id).unwrap();
++            let titles = items.into_iter().map(|i| i.title).collect();
++            out.push((board.name.to_string(), list.name.to_string(), titles));
++        }
++    }
++    out
++}
++
++/// What "Restore" and "Rebuild" do on a new computer or a fresh library.
++fn restored(s: &Store) -> Store {
++    let bytes = export_bytes(s, &ExportOptions::default());
++    let mut fresh = store();
++    let options = ImportOptions {
++        merge: MergeStrategy::Restore,
++        layout: BoardLayout::KeepBoards,
++        ..ImportOptions::default()
++    };
++    import_archive(&mut fresh, Cursor::new(&bytes), "x", at(900), &options).unwrap();
++    fresh
++}
++
++/// "Notes" is deleted, a new "Notes" is made, then the old one comes back from the Trash.
++#[test]
++fn two_lists_of_one_name_are_two_after_a_restore() {
++    let mut s = store();
++    let work = board(&mut s, "Work");
++    let old = list(&mut s, work.id, "Notes");
++    text_item(&mut s, old.id, "old note", "old note");
++    s.trash(Trashable::List(old.id), at(100)).unwrap();
++    let new = List::new(work.id, name("Notes"), at(200));
++    s.insert_list(&new, Placement::Last).unwrap();
++    text_item(&mut s, new.id, "new note", "new note");
++    s.restore(Trashable::List(old.id)).unwrap();
++    assert_eq!(lists(&s).len(), 2);
++
++    assert_eq!(lists(&restored(&s)), lists(&s));
++}
++
++/// The same for a board that came back from the Trash.
++#[test]
++fn two_boards_of_one_name_are_two_after_a_restore() {
++    let mut s = store();
++    let first = board(&mut s, "Client");
++    let a = list(&mut s, first.id, "Letters");
++    text_item(&mut s, a.id, "one", "one");
++    let second = board(&mut s, "client");
++    let b = list(&mut s, second.id, "Letters");
++    text_item(&mut s, b.id, "two", "two");
++
++    assert_eq!(lists(&restored(&s)), lists(&s));
++}

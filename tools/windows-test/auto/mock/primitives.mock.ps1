@@ -17,7 +17,7 @@ function Reset-AutoMock([hashtable]$Faults = @{}) {
         Reg = @{ 'Personalize|AppsUseLightTheme' = 1; 'Personalize|SystemUsesLightTheme' = 1; 'Personalize|EnableTransparency' = 1 }
         RegOriginals = [ordered]@{}; Held = @{}; Stuck = @(); Cursor = @(500, 500); NextHwnd = [long]100; Actions = 0
         AppKey = ''; App = ''; AppPid = 0; Norm = $null; Build = 22631; Lines = (New-Object System.Collections.ArrayList)
-        Status = ''; Relaunches = 0; ClearCalls = 0; Broadcasts = 0
+        Status = ''; Relaunches = 0; ClearCalls = 0; Broadcasts = 0; Rc = $null; RcCtx = $null
     }
     [void](Add-MockWindow @{ Hwnd = [long]10; Title = 'Snipdeck test wizard'; Class = 'CASCADIA_HOSTING_WINDOW_CLASS'; Pid = 900; Process = 'WindowsTerminal'
         Kind = 'wizard'; Rect = @{ L = 0; T = 0; R = 900; B = 1040 } })
@@ -45,7 +45,8 @@ function Move-MockToTop([long]$Hwnd) {
 function Set-MockForeground([long]$Hwnd) {
     $script:Mock.Fg = $Hwnd
     $w = Get-MockWindow $Hwnd
-    if ($w -and $w.Kind -ne 'panel') { $script:Mock.Target = $Hwnd; Move-MockToTop $Hwnd }
+    if ($w -and $w.Kind -eq 'rc') { Move-MockToTop $Hwnd }   # the app's own windows are never where a paste goes
+    elseif ($w -and $w.Kind -ne 'panel') { $script:Mock.Target = $Hwnd; Move-MockToTop $Hwnd }
 }
 
 function ConvertTo-MockInfo($W) {
@@ -131,6 +132,7 @@ function New-MockApp($Ctx) {
     $script:Mock.Status = ''
     $procId = 4242; if ($Ctx.App -and $Ctx.App.proc) { $procId = $Ctx.App.proc.Id }
     switch ($Ctx.SpikeId) {
+        'RC' { $script:Mock.RcCtx = $Ctx; New-MockRcApp $Ctx }
         'S1' {
             [void](Add-MockWindow @{ Hwnd = [long]200; Title = 'S1 panel'; Class = 'Window Class'; Pid = $procId; Process = 's1-noactivate'; Kind = 'panel'
                     Rect = @{ L = 1560; T = 300; R = 1860; B = 680 }; ExStyle = 0x08000088 })
@@ -252,7 +254,7 @@ function Register-AutoApp($Ctx) {
 }
 
 function Restart-AutoApp($Ctx) { $script:Mock.Relaunches++; New-MockApp $Ctx }
-function Invoke-AutoSleep([int]$Ms) { }
+function Invoke-AutoSleep([int]$Ms) { if ($script:Mock -and $script:Mock.Rc) { Step-MockRcClock $Ms } }
 function Test-AutoEscHeld { return [bool]$script:Mock.Faults.EscHeld }
 function Start-AutoMouseGuard { }
 function Stop-AutoMouseGuard { }
@@ -316,7 +318,8 @@ function Invoke-AutoClick([int]$X, [int]$Y, [string[]]$Hold = @()) {
         Assert-AutoContinue
         $seen = if ($script:Mock.Faults.ModifierNotSeen) { @() } else { @($Hold) }
         $panel = Get-MockWindow 200
-        if ($panel -and (Test-AutoPointInRect $X $Y $panel.Rect)) { Invoke-MockPanelClick $X $Y $Hold }
+        if ($script:Mock.Rc) { Invoke-MockRcClick $X $Y }
+        elseif ($panel -and (Test-AutoPointInRect $X $Y $panel.Rect)) { Invoke-MockPanelClick $X $Y $Hold }
         else {
             $stack = @($script:Mock.Windows.Values); [array]::Reverse($stack)
             foreach ($w in $stack) {
@@ -334,6 +337,7 @@ function Send-AutoKeys([string[]]$Chords) {
     foreach ($c in $Chords) {
         Assert-AutoContinue
         Step-MockAction
+        if ($script:Mock.Rc -and (Invoke-MockRcKeys $c)) { continue }
         $fg = Get-MockWindow $script:Mock.Fg
         switch ($c) {
             'Esc' {
@@ -359,7 +363,7 @@ function Send-AutoText([string]$Text) {
 }
 
 function Get-AutoClipboard { return $script:Mock.Clip }
-function Set-AutoClipboard([string]$Text) { Invoke-MockCopy $Text $script:Mock.Status }
+function Set-AutoClipboard([string]$Text) { if ($script:Mock.Rc) { Set-MockRcClip $Text; return }; Invoke-MockCopy $Text $script:Mock.Status }
 function Get-AutoClipboardSeq { return $script:Mock.Seq }
 
 function Get-AutoClipboardHistory {
@@ -367,7 +371,8 @@ function Get-AutoClipboardHistory {
     return @{ Available = $true; Reason = ''; Texts = @($script:Mock.History) }
 }
 
-function Get-AutoUiaElements([long]$Hwnd) {
+function Get-AutoUiaElements([long]$Hwnd, [int]$Max = 200) {
+    if ($script:Mock.Rc) { return @(Get-MockRcElements $Hwnd) }
     if ($script:Mock.Faults.UiaUnavailable) { return $null }
     $w = Get-MockWindow $Hwnd
     if ($w -and $w.Kind -eq 'panel') { return Get-MockPanelElements }
@@ -418,6 +423,7 @@ function New-AutoScratchFile($Ctx, [string]$Prefix) {
 
 function Start-AutoProcess([string]$File, [string[]]$Arguments = @(), [switch]$Elevated) {
     if ($Elevated -and $script:Mock.Faults.UacDeclined) { return @{ Ok = $false; Reason = 'The operation was canceled by the user.' } }
+    if ($File -ne 'notepad.exe' -and $script:Mock.Rc) { return (Start-MockRcProcess $File $Arguments) }
     if ($File -ne 'notepad.exe') { return @{ Ok = $false; Reason = "mock cannot start $File" } }
     $path = ([string]($Arguments -join ' ')).Trim('"')
     $name = ($path -split '[\\/]')[-1]
@@ -430,6 +436,6 @@ function Start-AutoProcess([string]$File, [string[]]$Arguments = @(), [switch]$E
 }
 
 function Get-AutoAppLines($Ctx) { return @($script:Mock.Lines) }
-function Test-AutoAppRunning($Ctx) { return $true }
+function Test-AutoAppRunning($Ctx) { return (-not $script:Mock.Rc -or $script:Mock.Rc.Running) }
 function Find-AutoLoaderDialog([string]$Exe) { if ($script:Mock.Faults.LoaderDialog) { return "$Exe.exe - Entry Point Not Found" }; return $null }
 function Exit-AutoSession { }

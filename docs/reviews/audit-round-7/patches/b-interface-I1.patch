@@ -1,0 +1,102 @@
+diff --git a/crates/snipdeck-ui/tests/zz_bhub_focus.rs b/crates/snipdeck-ui/tests/zz_bhub_focus.rs
+new file mode 100644
+index 00000000..2a15fd27
+--- /dev/null
++++ b/crates/snipdeck-ui/tests/zz_bhub_focus.rs
+@@ -0,0 +1,96 @@
++//! Audit proof for I1. Temporary: saved as a patch, not committed.
++#![allow(clippy::all, clippy::pedantic, clippy::expect_used, clippy::unwrap_used, clippy::panic)]
++
++use std::{cell::RefCell, rc::Rc};
++
++use slint::{ComponentHandle, ModelRc, VecModel, platform::Key};
++use snipdeck_ui::{FilterChipEntry, MainWindow, layout::focus_label};
++
++#[path = "support/mod.rs"]
++mod support;
++use support::{chord, key, on_ui_thread, press};
++#[path = "support/main_fixture.rs"]
++#[allow(dead_code)]
++mod main_fixture;
++
++fn settle() {
++    slint::platform::update_timers_and_animations();
++}
++
++fn tap(w: &slint::Window, k: Key) {
++    press(w, &key(k));
++    settle();
++}
++
++fn tab_to(w: &slint::Window, name: &str) -> bool {
++    for _ in 0..80 {
++        if focus_label(w) == name {
++            return true;
++        }
++        tap(w, Key::Tab);
++    }
++    false
++}
++
++fn window() -> (MainWindow, Rc<RefCell<u32>>) {
++    let ui = MainWindow::new().unwrap();
++    main_fixture::populate(&ui);
++    ui.set_detail_open(false);
++    ui.window().set_size(slint::LogicalSize::new(1040.0, 640.0));
++    ui.show().unwrap();
++    settle();
++    let new: Rc<RefCell<u32>> = Rc::default();
++    let n = new.clone();
++    ui.on_new_item_requested(move || *n.borrow_mut() += 1);
++    (ui, new)
++}
++
++fn check(which: &str, ui: &MainWindow, new: &Rc<RefCell<u32>>) -> Option<String> {
++    let after = focus_label(ui.window());
++    chord(ui.window(), &[Key::Control], "n");
++    settle();
++    let n = *new.borrow();
++    println!("{which}: focus after={after:?} Ctrl+N fired={n}");
++    tap(ui.window(), Key::Tab);
++    println!("{which}: one Tab later focus={:?}", focus_label(ui.window()));
++    (after.is_empty() || n == 0).then(|| format!("{which}: focus={after:?} ctrl+n={n}"))
++}
++
++#[test]
++fn focus_stays_on_the_window_after_a_button_that_removes_itself() {
++    on_ui_thread(|| {
++        let mut bad = Vec::new();
++
++        let (ui, new) = window();
++        ui.set_filter_chips(ModelRc::new(VecModel::from(vec![FilterChipEntry { kind: 0, name: "work".into() }])));
++        settle();
++        let u = ui.as_weak();
++        ui.on_filter_cleared(move || {
++            u.unwrap().set_filter_chips(ModelRc::new(VecModel::from(Vec::<FilterChipEntry>::new())));
++        });
++        ui.invoke_focus_items();
++        settle();
++        assert!(tab_to(ui.window(), "Clear filter"), "Clear filter not reached");
++        chord(ui.window(), &[Key::Control], "n");
++        settle();
++        println!("control, on the button: Ctrl+N fired={}", *new.borrow());
++        *new.borrow_mut() = 0;
++        tap(ui.window(), Key::Return);
++        assert_eq!(slint::Model::row_count(&ui.get_filter_chips()), 0, "Enter did not clear");
++        bad.extend(check("clear filter", &ui, &new));
++
++        let (ui, new) = window();
++        ui.set_selected_count(2);
++        settle();
++        let u = ui.as_weak();
++        ui.on_clear_selection_requested(move || u.unwrap().set_selected_count(1));
++        ui.invoke_focus_items();
++        settle();
++        assert!(tab_to(ui.window(), "Clear selection"), "Clear selection not reached");
++        tap(ui.window(), Key::Return);
++        assert_eq!(ui.get_selected_count(), 1, "Enter did not clear");
++        bad.extend(check("clear selection", &ui, &new));
++
++        assert!(bad.is_empty(), "{bad:?}");
++    });
++}

@@ -1,0 +1,23 @@
+diff --git a/crates/snipdeck-app/tests/settings_window.rs b/crates/snipdeck-app/tests/settings_window.rs
+index cfeae3a..1bb0baf 100644
+--- a/crates/snipdeck-app/tests/settings_window.rs
++++ b/crates/snipdeck-app/tests/settings_window.rs
+@@ -4253,3 +4253,18 @@ fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
+         assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
+     });
+ }
++
++/// "When Windows starts: Show the Panel" is written in the start-up entry; a reset of the section
++/// must rewrite it as the choice itself does.
++#[test]
++fn a_reset_of_the_start_choice_rewrites_the_start_up_entry() {
++    on_ui_thread(|| {
++        let r = rig();
++        r.ui.invoke_autostart_toggled(true);
++        r.ui.invoke_panel_start_visible_chosen(1);
++        assert_eq!(r.host.autostart_hidden.get(), Some(false));
++        r.ui.invoke_section_reset_requested(3);
++        assert!(!r.ctl.borrow().settings().panel_start_visible);
++        assert_eq!(r.host.autostart_hidden.get(), Some(true), "the entry");
++    });
++}

@@ -1,0 +1,30 @@
+diff --git a/crates/snipdeck-core/src/template/tests.rs b/crates/snipdeck-core/src/template/tests.rs
+index 012a465..13aeb58 100644
+--- a/crates/snipdeck-core/src/template/tests.rs
++++ b/crates/snipdeck-core/src/template/tests.rs
+@@ -1452,3 +1452,25 @@ fn the_regional_number_format_overrides_the_language() {
+     let missing = Locale::for_tag("de").with_number_format(None, None, None);
+     assert_eq!(missing, Locale::for_tag("de"));
+ }
++
++/// A sum of money lands on the cent an invoice (or a spreadsheet) has: half a cent goes up.
++#[test]
++fn a_sum_rounds_half_a_cent_up() {
++    let template =
++        Template::parse("{number:Price}|{number:Rate}|{calc:Price*Rate/100|2}").unwrap();
++    let mut wrong = Vec::new();
++    for (price, rate, want) in [
++        ("2.50", "5", "0.13"),
++        ("1.05", "10", "0.11"),
++        ("1.50", "19", "0.29"),
++        ("20.00", "20", "4.00"),
++    ] {
++        let given = answers(&[("Price", price), ("Rate", rate)]);
++        let text = template.render(&RenderContext::new(now(), &given)).text;
++        let got = text.rsplit('|').next().unwrap_or_default().to_owned();
++        if got != want {
++            wrong.push(format!("{rate} % of {price}: {got}, not {want}"));
++        }
++    }
++    assert_eq!(wrong, Vec::<String>::new(), "rounded to the cent");
++}
