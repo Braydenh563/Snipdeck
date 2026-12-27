@@ -21,7 +21,7 @@ env:
 
 jobs:
   diag:
-    name: one editor test, message visible
+    name: editor tests and clipboard tests
     runs-on: windows-latest
     timeout-minutes: 120
     env:
@@ -34,5 +34,5 @@ jobs:
       - run: rustup toolchain install
       - shell: bash
         run: |
-          cargo test -p snipdeck-app --locked --test editor_window -- --nocapture deleting_tag_chips 2>&1 | tail -80 || true
-          cargo test -p snipdeck-app --locked --test editor_window -- --nocapture --test-threads=1 2>&1 | grep -aE 'diag|FAILED|panicked|left:|right:|test result' || true
+          for i in 1 2 3 4 5; do cargo test -p snipdeck-platform --lib --locked -- --ignored --test-threads=1 clipboard 2>&1 | grep -aE 'FAILED|panicked|left:|right:|test result|^error' || true; done
+          cargo test -p snipdeck-app --locked --test editor_window -- --nocapture --test-threads=1 2>&1 | grep -aE 'FAILED|panicked|not reached|left:|right:|test result|^error' || true
