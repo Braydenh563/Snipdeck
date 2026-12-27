@@ -236,9 +236,6 @@ pub fn dword(bytes: &[u8]) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
-    /// #13 (owner, 2026-12-20): "an Edge password-manager copy (copy button and also Ctrl+C)
-    /// showed in Recent". Chromium's Copy button writes exactly these two formats as DWORD 0
-    /// (`ClipboardWin::WriteConfidentialDataForPassword`) and no presence marker.
     #[test]
     fn a_newer_copy_is_not_put_down_to_the_program_seen_before_it() {
         let seen = SeenChange {
@@ -249,6 +246,9 @@ mod tests {
         assert_eq!(seen.source_of(8), None);
     }
 
+    /// #13 (owner, 2026-12-20): "an Edge password-manager copy (copy button and also Ctrl+C)
+    /// showed in Recent". Chromium's Copy button writes exactly these two formats as DWORD 0
+    /// (`ClipboardWin::WriteConfidentialDataForPassword`) and no presence marker.
     #[test]
     fn a_chromium_password_copy_is_excluded_by_either_of_its_two_formats() {
         for (history, cloud) in [(Some(0), Some(0)), (None, Some(0)), (Some(1), Some(0))] {

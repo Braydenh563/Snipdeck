@@ -2867,6 +2867,57 @@ fn deleting_tag_chips_keeps_the_keyboard_on_the_tags_row() {
     });
 }
 
+/// On a short screen the tags row sits below the part of the form in view: Tab still stops on each chip and brings it into
+/// view, both down the form and along a row with more tags than fit.
+#[test]
+fn tab_reaches_tag_chips_that_are_scrolled_out_of_view() {
+    on_ui_thread(|| {
+        let r = rig();
+        let id = r.id("Thanks, received");
+        r.ctl.borrow_mut().open_item_editor(id);
+        r.editor.redraw();
+        let ed = r.ed();
+        ed.set_more_open(true);
+        let names: Vec<String> = (1..=9).map(|n| format!("a longer tag {n}")).collect();
+        for name in &names {
+            assert!(ed.invoke_tag_added(name.into()), "control: {name}");
+        }
+        ed.window().set_size(slint::LogicalSize::new(560.0, 480.0));
+        settle();
+        assert_eq!(
+            ElementHandle::find_by_accessible_label(&ed, &names[0]).count(),
+            0,
+            "control: the row starts out of view"
+        );
+        let in_view = |name: &str| {
+            let chip = ElementHandle::find_by_accessible_label(&ed, name)
+                .next()
+                .unwrap_or_else(|| panic!("{name} is out of view"));
+            let (at, size) = (chip.absolute_position(), chip.size());
+            let button = find(&ed, "Choose tags", AccessibleRole::Button).absolute_position();
+            assert!(
+                at.x >= 0.0 && at.x + size.width <= button.x,
+                "{name} is cut off: {at:?} {size:?}, the button is at {button:?}"
+            );
+            assert!(at.y >= 0.0 && at.y + size.height <= 480.0, "{name}: {at:?}");
+        };
+        support::tab_to(ed.window(), &names[0]);
+        settle();
+        in_view(&names[0]);
+        for name in &names[1..] {
+            press(ed.window(), &key(Key::Tab));
+            settle();
+            assert_eq!(support::focus_label(ed.window()).as_ref(), Some(name));
+            in_view(name);
+        }
+        // With one gone from the end, the row does not stay scrolled past what is left.
+        press(ed.window(), &key(Key::Delete));
+        settle();
+        assert_eq!(support::focus_label(ed.window()).as_ref(), Some(&names[7]));
+        in_view(&names[7]);
+    });
+}
+
 #[test]
 fn ctrl_z_after_a_chosen_suggestion_brings_back_what_was_typed() {
     on_ui_thread(|| {

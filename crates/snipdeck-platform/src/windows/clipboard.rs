@@ -1918,7 +1918,7 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(5));
             }
             let took = started.elapsed();
-            let _open = OpenGuard;
+            let open = OpenGuard;
             // SAFETY: the clipboard is open by this thread.
             unsafe { EmptyClipboard() }.unwrap();
             let units: Vec<u8> = content
@@ -1927,6 +1927,9 @@ mod tests {
                 .flat_map(u16::to_le_bytes)
                 .collect();
             assert!(set_now(u32::from(CF_UNICODETEXT.0), &units));
+            drop(open);
+            // The change is announced while this window is still there; it goes before the read.
+            std::thread::sleep(Duration::from_millis(40));
             took
         })
         .join()
@@ -1955,7 +1958,6 @@ mod tests {
         assert_eq!(change.source_app.map(|a| a.to_lowercase()), Some(this));
         // A paste right after a copy: the copy still reaches Recent, and first.
         copy_with_a_promise("quick");
-        std::thread::sleep(Duration::from_millis(20));
         clipboard.write_transient(&text("item")).unwrap();
         let change = seen.recv_timeout(Duration::from_secs(2)).unwrap();
         assert_eq!(change.text.as_deref(), Some("quick"));
@@ -1963,7 +1965,6 @@ mod tests {
         // A copy made while the gate is closed stays out, also when it opens right after.
         gate.set(false);
         copy_with_a_promise("not collected");
-        std::thread::sleep(Duration::from_millis(20));
         gate.set(true);
         assert!(seen.recv_timeout(Duration::from_millis(500)).is_err());
     }
@@ -2043,6 +2044,8 @@ mod tests {
         };
         for name in ["a.txt", "b.txt", "c.txt"] {
             clipboard.write_persistent(&files(name)).unwrap();
+            // The newest folder is told by its time, and two made in one tick of the clock (16 ms) have the same one.
+            std::thread::sleep(Duration::from_millis(40));
         }
         let root = win_formats::instance_paste_root(&paste_base(), TEST_INSTANCE);
         let ours: Vec<_> = fs::read_dir(&root)
