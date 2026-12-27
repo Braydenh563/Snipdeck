@@ -2044,6 +2044,8 @@ mod tests {
         };
         for name in ["a.txt", "b.txt", "c.txt"] {
             clipboard.write_persistent(&files(name)).unwrap();
+            // The newest folder is told by its time, and two made in one tick of the clock (16 ms) have the same one.
+            std::thread::sleep(Duration::from_millis(40));
         }
         let root = win_formats::instance_paste_root(&paste_base(), TEST_INSTANCE);
         let ours: Vec<_> = fs::read_dir(&root)

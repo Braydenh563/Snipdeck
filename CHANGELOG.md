@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Tab stops on every tag in the item editor.** With the tags row scrolled out of view it went past all of them; now each comes into view, also in a row with more tags than fit. Deleting the last tag of several no longer loses the keyboard.
 - **A mouse button let go of over Snipdeck is no click.** Pressed in another window and released over an item, a colour or a symbol, it no longer uses it.
 - **Letting go of a shortcut's Alt opens no menu** or key tips in the program in front, so what is copied or pasted there arrives. Holding Alt or Win a little longer before a paste opens none either.
 - **Pastes arrive in Windows 11's Notepad and Terminal.** A typed trigger often left a "v" in Notepad in place of the item's text, or kept the first character of the code in front of it, and a paste into Command Prompt left a `^V` now and then. Backspace right after an expansion now brings the code back there too.
