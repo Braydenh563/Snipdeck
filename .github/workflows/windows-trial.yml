@@ -88,7 +88,7 @@ jobs:
         run: |
           cargo test -p snipdeck-platform --lib --locked -- --ignored --test-threads=1 2>&1 | tail -60 || true
           echo "== without the wait: the_listener test must fail"
-          sed -i 's/if clipboard_owner() != Some(hwnd) {/if false \&\& clipboard_owner() != Some(hwnd) {/' crates/snipdeck-platform/src/windows/clipboard.rs
+          sed -i 's/CHANGE_SETTLE_MS: u32 = 100/CHANGE_SETTLE_MS: u32 = 1/' crates/snipdeck-platform/src/windows/clipboard.rs
           git diff --stat
           cargo test -p snipdeck-platform --lib --locked -- --ignored --test-threads=1 the_listener 2>&1 | tail -20 || true
           git checkout crates
