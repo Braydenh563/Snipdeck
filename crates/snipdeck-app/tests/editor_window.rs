@@ -2896,7 +2896,7 @@ fn tab_reaches_tag_chips_that_are_scrolled_out_of_view() {
             let (at, size) = (chip.absolute_position(), chip.size());
             let button = find(&ed, "Choose tags", AccessibleRole::Button).absolute_position();
             assert!(
-                at.x >= 0.0 && at.x + size.width <= button.x,
+                at.x >= 16.0 && at.x + size.width <= button.x,
                 "{name} is cut off: {at:?} {size:?}, the button is at {button:?}"
             );
             assert!(at.y >= 0.0 && at.y + size.height <= 480.0, "{name}: {at:?}");
@@ -2915,6 +2915,49 @@ fn tab_reaches_tag_chips_that_are_scrolled_out_of_view() {
         settle();
         assert_eq!(support::focus_label(ed.window()).as_ref(), Some(&names[7]));
         in_view(&names[7]);
+    });
+}
+
+/// The tags an item does not have take no room in its row, however many there are.
+#[test]
+fn tags_the_item_does_not_have_leave_no_gap_before_its_chips() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "text");
+        ed.set_more_open(true);
+        let mut tags: Vec<snipdeck_ui::ChoiceEntry> = (0..100)
+            .map(|n| snipdeck_ui::ChoiceEntry {
+                label: format!("other {n}").into(),
+                ..Default::default()
+            })
+            .collect();
+        for name in ["first", "second"] {
+            tags.push(snipdeck_ui::ChoiceEntry {
+                label: name.into(),
+                checked: true,
+                ..Default::default()
+            });
+        }
+        ed.set_tags(slint::ModelRc::new(slint::VecModel::from(tags)));
+        ed.set_tags_on(2);
+        ed.window().set_size(slint::LogicalSize::new(560.0, 900.0));
+        settle();
+        let chip = |name: &str| {
+            let chip = ElementHandle::find_by_accessible_label(&ed, name)
+                .next()
+                .unwrap_or_else(|| panic!("{name} is out of view"));
+            (chip.absolute_position().x, chip.size().width)
+        };
+        let (first, width) = chip("first");
+        assert!(
+            (first - 16.0).abs() < 0.5,
+            "at the start of the row: {first}"
+        );
+        let (second, _) = chip("second");
+        assert!(
+            (second - (first + width + 4.0)).abs() < 0.5,
+            "4px apart: {second}"
+        );
     });
 }
 
