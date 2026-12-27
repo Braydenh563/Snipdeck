@@ -110,11 +110,7 @@ function Get-TrialReplace($Ctx) {
     $long = 'Text of Check Two: 7350.'
     # name, what is replaced, select, delete, settle, hold, text to type
     $rows = @(
-        @('select, delete, 30, V held 100', ';qx', $true, $true, 30, 100, ''), @('select, 30, V held 100', ';qx', $true, $false, 30, 100, ''),
-        @('select, V in one call', ';qx', $true, $false, -1, 0, ''), @('select, delete, 200, V held 100', ';qx', $true, $true, 200, 100, ''),
-        @('Backspaces, 30, V held 100', ';qx', $false, $false, 30, 100, ''), @('select, delete, 30, Shift+Insert', ';qx', $true, $true, 30, 100, 'INS'),
-        @('select, delete, 30, WM_PASTE', ';qx', $true, $true, 30, 0, 'MSG'), @('select, 30, WM_PASTE', ';qx', $true, $false, 30, 0, 'MSG'),
-        @('long: select, 30, V held 100', $long, $true, $false, 30, 100, ''), @('long: real keys', $long, 2, 0, 0, 0, ';qx'), @('long: by message', $long, 3, 0, 0, 0, ';qx'))
+        @('long: real keys', $long, 2, 0, 0, 0, ';qx'), @('long: by message', $long, 3, 0, 0, 0, ';qx'))
     foreach ($v in $rows) {
         $seen = @{}
         for ($i = 0; $i -lt 40; $i++) {
@@ -180,7 +176,7 @@ function Invoke-RcTriggerHeld($Ctx) {
             else { $np = Enter-RcNotepad $Ctx 'word '; Send-AutoTyped $script:RcTrigger; Wait-Auto 2500; $first = "$(Read-RcNotepad $np)" }
             Wait-Auto 1500
             $last = "$(Read-RcNotepad $np)"
-            if ($way -like '*undone') { $null = [TrialKeys]::Erase(1, 20, 0); Wait-Auto 1800; $last = "$(Read-RcNotepad $np)" }
+            if ($way -like '*undone') { $script:AutoVk['Backspace'] = 8; Send-AutoKeys @('Backspace'); Wait-Auto 1800; $last = "$(Read-RcNotepad $np)" }
             $k = if ($first -ceq $last) { "'$last'" } else { "'$first' then '$last'" }
             $seen[$k] = 1 + [int]$seen[$k]
         }
